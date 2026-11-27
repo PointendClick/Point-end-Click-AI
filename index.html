@@ -3,313 +3,671 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Point-end-Click — Sentence Builder</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Point-end-Click AI</title>
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f6f5f2;
-      color: #1c1b19;
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-alt: #faf9f6;
+      --border: #dcd8d0;
+      --text: #1c1b19;
+      --muted: #6b675f;
+      --accent: #1f4e5f;
+      --accent-hover: #163a47;
+      --accent-soft: #eef4f6;
+      --warn: #b44332;
+      --ok: #2c6e49;
     }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .top-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+    }
+
+    .top-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .controls {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+    }
+
+    .field-row-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label span.val {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fcfcfb;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     input[type="range"] {
-      accent-color: #1f4e5f;
+      flex: 1;
+      accent-color: var(--accent);
       cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 68px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #fcfcfb;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.12s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    button.primary {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    button.secondary {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #f2efe9;
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: #e6e2d8;
+    }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .status-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .metric strong {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .cluster-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cluster-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cluster-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .badge.custom {
+      background: #fdf0e6;
+      color: #a34818;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .rule-drawer {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .para-divider {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 5px;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .sentence-card {
+      border: 1px solid #e7e4dc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fdfdfc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sentence-card.is-custom {
+      border-color: #d6b89c;
+      background: #fffcf9;
+    }
+
+    .sentence-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .s-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 92px;
+    }
+
+    .s-tag {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .s-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .median-picker {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .median-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .output-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .output-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .output-box textarea {
+      min-height: 220px;
+      resize: vertical;
+      font-size: 13.5px;
+      line-height: 1.6;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    
-    <!-- Left Sidebar Controls -->
-    <aside class="lg:col-span-4 bg-white border border-[#dcd8d0] rounded-xl p-5 shadow-sm lg:sticky lg:top-6 space-y-5">
-      
-      <!-- Prompt Seed -->
-      <div class="space-y-1.5">
-        <label for="promptSeed" class="block text-xs font-semibold text-[#1c1b19]">
-          Prompt Seed (Pick a subject)
-        </label>
+<body>
+  <!-- Header with custom circular P> logo and title -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <svg width="42" height="42" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Point-end-Click AI Logo" style="flex-shrink: 0;">
+        <!-- Light sky-blue circular background -->
+        <circle cx="50" cy="50" r="48" fill="#addde8" />
+        <!-- Bright green P with thick dark charcoal/black outline and chamfered bottom stem -->
+        <path
+          d="M 25 14 L 56 14 C 73 14 82 24 82 37 C 82 50 73 60 56 60 L 42 60 L 42 74 L 25 87 Z M 42 29 L 42 45 L 55 45 C 62 45 65 42 65 37 C 65 32 62 29 55 29 Z"
+          fill="#00e064"
+          stroke="#09171a"
+          stroke-width="6.5"
+          stroke-linejoin="round"
+        />
+        <!-- Bold rounded black chevron (>) tucked into the bottom-right -->
+        <path
+          d="M 66 67 L 78 76 L 66 85"
+          fill="none"
+          stroke="#09171a"
+          stroke-width="7.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <h1 class="brand-title">Point-end-Click AI</h1>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="panel controls">
+      <div class="field">
+        <label for="promptSeed">Prompt Seed (Pick a subject)</label>
         <input
           type="text"
           id="promptSeed"
-          value="A clockmaker repairing a 200-year-old tower clock"
-          placeholder="e.g. A lighthouse keeper during a winter storm"
-          class="w-full rounded-lg border border-[#dcd8d0] bg-[#fcfcfb] px-3 py-2 text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition"
+          placeholder="e.g., Lighthouse, Storm, or Cat"
+          value=""
         />
       </div>
 
-      <!-- Word Count (1 to 1200) -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <label for="wordCount">Word Count</label>
-          <span id="wordCountLabel" class="text-[#1f4e5f] font-bold tabular-nums">120</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <input type="range" id="wordCount" min="1" max="1200" value="120" class="flex-1" />
-          <input
-            type="number"
-            id="wordCountNum"
-            min="1"
-            max="1200"
-            value="120"
-            class="w-20 rounded-lg border border-[#dcd8d0] bg-[#fcfcfb] px-2.5 py-1.5 text-xs font-medium text-right tabular-nums focus:outline-none focus:border-[#1f4e5f]"
-          />
+      <div class="field">
+        <label for="wordCount">
+          Word Count
+          <span class="val" id="wordCountLabel">240</span>
+        </label>
+        <div class="slider-row">
+          <input type="range" id="wordCount" min="1" max="1200" value="240" />
+          <input type="number" id="wordCountNum" min="1" max="1200" value="240" />
         </div>
       </div>
 
-      <!-- Sentence Count (1 to 80) -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <label for="sentenceCount">Sentence Count</label>
-          <span id="sentenceCountLabel" class="text-[#1f4e5f] font-bold tabular-nums">8</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <input type="range" id="sentenceCount" min="1" max="80" value="8" class="flex-1" />
-          <input
-            type="number"
-            id="sentenceCountNum"
-            min="1"
-            max="80"
-            value="8"
-            class="w-20 rounded-lg border border-[#dcd8d0] bg-[#fcfcfb] px-2.5 py-1.5 text-xs font-medium text-right tabular-nums focus:outline-none focus:border-[#1f4e5f]"
-          />
+      <div class="field">
+        <label for="sentenceCount">
+          Sentence Count
+          <span class="val" id="sentenceCountLabel">12</span>
+        </label>
+        <div class="slider-row">
+          <input type="range" id="sentenceCount" min="1" max="80" value="12" />
+          <input type="number" id="sentenceCountNum" min="1" max="80" value="12" />
         </div>
       </div>
 
-      <!-- Paragraph Count (1 to 6) -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <label for="paragraphCount">Paragraph Count</label>
-          <span id="paragraphCountLabel" class="text-[#1f4e5f] font-bold tabular-nums">2</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <input type="range" id="paragraphCount" min="1" max="6" value="2" class="flex-1" />
-          <input
-            type="number"
-            id="paragraphCountNum"
-            min="1"
-            max="6"
-            value="2"
-            class="w-20 rounded-lg border border-[#dcd8d0] bg-[#fcfcfb] px-2.5 py-1.5 text-xs font-medium text-right tabular-nums focus:outline-none focus:border-[#1f4e5f]"
-          />
+      <div class="field">
+        <label for="paragraphCount">
+          Paragraph Count
+          <span class="val" id="paragraphCountLabel">4</span>
+        </label>
+        <div class="slider-row">
+          <input type="range" id="paragraphCount" min="1" max="6" value="4" />
+          <input type="number" id="paragraphCountNum" min="1" max="6" value="4" />
         </div>
       </div>
 
-      <!-- Default Cluster Rules (Placed between Paragraph Count and Cluster Count) -->
-      <div class="pt-3 border-t border-[#dcd8d0] space-y-3.5">
-        <!-- Row 1: Anchor Word + Exact Count -->
-        <div class="grid grid-cols-12 gap-2.5">
-          <div class="col-span-8 space-y-1">
-            <label for="globalAnchorWord" class="block text-xs font-semibold text-[#1c1b19]">
-              Anchor Word (Optional)
-            </label>
-            <input
-              type="text"
-              id="globalAnchorWord"
-              placeholder="e.g., lantern"
-              class="w-full rounded-xl border border-[#dcd8d0] bg-[#fcfcfb] px-3 py-1.5 text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition"
-            />
-          </div>
-          <div class="col-span-4 space-y-1">
-            <label for="globalAnchorCount" class="block text-xs font-semibold text-[#1c1b19]">
-              Exact Count
-            </label>
-            <select
-              id="globalAnchorCount"
-              class="w-full rounded-xl border border-[#dcd8d0] bg-[#fcfcfb] px-2.5 py-1.5 text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition"
-            >
-              <option value="0">None</option>
-              <option value="1">1×</option>
-              <option value="2" selected>2×</option>
-              <option value="3">3×</option>
-              <option value="4">4×</option>
-              <option value="5">5×</option>
-            </select>
-          </div>
-        </div>
+      <div class="divider"></div>
 
-        <!-- Row 2: Banned Words -->
-        <div class="space-y-1">
-          <label for="globalBannedWords" class="block text-xs font-semibold text-[#1c1b19]">
-            Banned Words (Comma-separated)
-          </label>
-          <input
-            type="text"
-            id="globalBannedWords"
-            placeholder="e.g., very, suddenly, just"
-            class="w-full rounded-xl border border-[#dcd8d0] bg-[#fcfcfb] px-3 py-1.5 text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition"
-          />
-        </div>
+      <div class="field">
+        <label>Default Syllable Median (1–7)</label>
+        <div class="btn-group" id="globalSyllableBtns"></div>
+      </div>
 
-        <!-- Row 3: POS / Style Constraint + Voice Enforcement -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="space-y-1">
-            <label for="globalPosStyle" class="block text-xs font-semibold text-[#1c1b19]">
-              POS / Style Constraint
-            </label>
-            <select
-              id="globalPosStyle"
-              class="w-full rounded-xl border border-[#dcd8d0] bg-[#fcfcfb] px-2.5 py-1.5 text-xs sm:text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition"
-            >
-              <option value="Unconstrained / Balanced">Unconstrained / Balanced</option>
-              <option value="Zero Adverbs (-ly & common)" selected>Zero Adverbs (-ly & common)</option>
-              <option value="Zero Adjectives">Zero Adjectives</option>
-              <option value="High Verb / Action-Heavy">High Verb / Action-Heavy</option>
-              <option value="High Noun / Concrete-Heavy">High Noun / Concrete-Heavy</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label for="globalVoice" class="block text-xs font-semibold text-[#1c1b19]">
-              Voice Enforcement
-            </label>
-            <select
-              id="globalVoice"
-              class="w-full rounded-xl border border-[#dcd8d0] bg-[#fcfcfb] px-2.5 py-1.5 text-xs sm:text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition"
-            >
-              <option value="Unconstrained">Unconstrained</option>
-              <option value="100% Active Voice" selected>100% Active Voice</option>
-              <option value="80% Active / 20% Passive">80% Active / 20% Passive</option>
-              <option value="100% Passive Voice">100% Passive Voice</option>
-            </select>
-          </div>
-        </div>
+      <div class="field">
+        <label>Default Letter Length Median (3–9)</label>
+        <div class="btn-group" id="globalLetterBtns"></div>
+      </div>
 
-        <!-- Row 4: Point of View / Pronoun Filter -->
-        <div class="space-y-1">
-          <label for="globalPov" class="block text-xs font-semibold text-[#1c1b19]">
-            Point of View / Pronoun Filter
-          </label>
-          <select
-            id="globalPov"
-            class="w-full rounded-xl border border-[#dcd8d0] bg-[#fcfcfb] px-3 py-1.5 text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition"
-          >
-            <option value="Unconstrained">Unconstrained</option>
-            <option value="Third Person Objective (he/she/it/they)" selected>Third Person Objective (he/she/it/they)</option>
-            <option value="First Person (I/me/we/us)">First Person (I/me/we/us)</option>
-            <option value="Second Person (you/your)">Second Person (you/your)</option>
-            <option value="Zero Pronouns Allowed">Zero Pronouns Allowed</option>
+      <div class="field-row">
+        <div class="field">
+          <label for="globalAnchor">Anchor Word (Optional)</label>
+          <input type="text" id="globalAnchor" placeholder="e.g., lantern" />
+        </div>
+        <div class="field">
+          <label for="globalAnchorCount">Exact Count</label>
+          <select id="globalAnchorCount">
+            <option value="1">1×</option>
+            <option value="2" selected>2×</option>
+            <option value="3">3×</option>
+            <option value="4">4×</option>
+            <option value="5">5×</option>
           </select>
         </div>
       </div>
 
-      <!-- Cluster Count (1 to 16) -->
-      <div class="pt-3 border-t border-[#dcd8d0] space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <label for="clusterCount">Cluster Count</label>
-          <span id="clusterCountLabel" class="text-[#1f4e5f] font-bold tabular-nums">2</span>
+      <div class="field">
+        <label for="globalBanned">Banned Words (Comma-separated)</label>
+        <input type="text" id="globalBanned" placeholder="e.g., very, suddenly, just" />
+      </div>
+
+      <div class="field-row-equal">
+        <div class="field">
+          <label for="globalPos">POS / Style Constraint</label>
+          <select id="globalPos">
+            <option value="Unconstrained">Unconstrained</option>
+            <option value="Zero Adverbs (-ly & common)" selected>Zero Adverbs (-ly &amp; common)</option>
+            <option value="High Verb / Action-Heavy">High Verb / Action-Heavy</option>
+            <option value="High Noun / Concrete-Heavy">High Noun / Concrete-Heavy</option>
+            <option value="Zero Adjectives">Zero Adjectives</option>
+          </select>
         </div>
-        <div class="flex items-center gap-2.5">
-          <input type="range" id="clusterCount" min="1" max="16" value="2" class="flex-1" />
-          <input
-            type="number"
-            id="clusterCountNum"
-            min="1"
-            max="16"
-            value="2"
-            class="w-20 rounded-lg border border-[#dcd8d0] bg-[#fcfcfb] px-2.5 py-1.5 text-xs font-medium text-right tabular-nums focus:outline-none focus:border-[#1f4e5f]"
-          />
+        <div class="field">
+          <label for="globalVoice">Voice Enforcement</label>
+          <select id="globalVoice">
+            <option value="100% Active Voice" selected>100% Active Voice</option>
+            <option value="80% Active / 20% Passive">80% Active / 20% Passive</option>
+            <option value="50/50 Split">50/50 Split</option>
+            <option value="100% Passive Voice">100% Passive Voice</option>
+          </select>
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="pt-3 border-t border-[#dcd8d0] flex flex-col gap-2">
-        <button
-          id="fillDraftBtn"
-          type="button"
-          class="w-full rounded-lg bg-[#1f4e5f] hover:bg-[#163a47] text-white font-semibold text-sm py-2.5 px-4 transition shadow-sm"
-        >
-          Generate Sentences
-        </button>
-        <button
-          id="copyPromptBtn"
-          type="button"
-          class="w-full rounded-lg bg-[#ece9e2] hover:bg-[#e0dcd3] text-[#1c1b19] font-semibold text-sm py-2 px-4 transition"
-        >
-          Copy Prompt List
-        </button>
-        <button
-          id="clearBtn"
-          type="button"
-          class="w-full rounded-lg bg-[#ece9e2] hover:bg-[#e0dcd3] text-[#1c1b19] font-semibold text-sm py-2 px-4 transition"
-        >
-          Clear All Sentences
-        </button>
+      <div class="field">
+        <label for="globalPov">Point of View / Pronoun Filter</label>
+        <select id="globalPov">
+          <option value="Third Person Objective (he/she/it/they)" selected>Third Person Objective (he/she/it/they)</option>
+          <option value="First Person (I/we)">First Person (I/we)</option>
+          <option value="Second Person (you)">Second Person (you)</option>
+          <option value="Zero Pronouns Allowed">Zero Pronouns Allowed</option>
+        </select>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label for="clusterCount">
+          Cluster Count
+          <span class="val" id="clusterCountLabel">3</span>
+        </label>
+        <div class="slider-row">
+          <input type="range" id="clusterCount" min="1" max="16" value="3" />
+          <input type="number" id="clusterCountNum" min="1" max="16" value="3" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="generateBtn" class="primary" type="button">Generate Essay</button>
+        <button id="copySpecBtn" class="secondary" type="button">Copy Super-Prompt Spec</button>
+        <button id="resetAllBtn" class="secondary" type="button">Reset Custom Overrides</button>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
-    <main class="lg:col-span-8 space-y-5">
-      
-      <!-- Live Status Bar -->
-      <div class="bg-white border border-[#dcd8d0] rounded-xl px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-4 text-sm">
-        <div class="flex flex-wrap items-center gap-5">
-          <div id="wordMetric" class="tabular-nums">
-            Words: <strong id="actualWords" class="font-bold">0</strong> / <span id="targetWords">120</span>
-          </div>
-          <div class="tabular-nums">
-            Sentences: <strong id="actualSentences" class="font-bold">8</strong>
-          </div>
-          <div class="tabular-nums">
-            Paragraphs: <strong id="actualParagraphs" class="font-bold">2</strong>
-          </div>
-          <div class="tabular-nums">
-            Clusters: <strong id="actualClusters" class="font-bold">2</strong>
-          </div>
+    <main class="workspace">
+      <div class="panel status-bar">
+        <div class="status-metrics">
+          <div class="metric">Target Words: <strong id="statWords">240</strong></div>
+          <div class="metric">Sentences: <strong id="statSentences">12</strong></div>
+          <div class="metric">Paragraphs: <strong id="statParagraphs">4</strong></div>
+          <div class="metric">Clusters: <strong id="statClusters">3</strong></div>
+          <div class="metric">Custom Sentences: <strong id="statCustom">0</strong></div>
         </div>
-        <div id="statusNotice" class="text-xs font-medium text-[#6b675f]"></div>
       </div>
 
-      <!-- Dynamic Cluster & Editable Sentence List (S 1 - S 80) -->
-      <div id="sentenceContainer" class="space-y-4"></div>
+      <div id="sentenceContainer"></div>
 
-      <!-- Compiled Output Box -->
-      <div class="bg-white border border-[#dcd8d0] rounded-xl p-5 shadow-sm space-y-2.5">
-        <label for="compiledOutput" class="block text-xs font-semibold text-[#1c1b19]">
-          Compiled Prompt &amp; Assembled Text
-        </label>
-        <textarea
-          id="compiledOutput"
-          readonly
-          rows="11"
-          class="w-full rounded-lg border border-[#dcd8d0] bg-[#fcfcfb] p-3 text-sm leading-relaxed text-[#1c1b19] focus:outline-none resize-y"
-        ></textarea>
+      <div class="output-grid">
+        <div class="panel output-box">
+          <label for="essayOutput">Generated Essay</label>
+          <textarea id="essayOutput" placeholder="Pick a Prompt Seed and click Generate Essay..."></textarea>
+        </div>
+        <div class="panel output-box">
+          <label for="compiledOutput">Compiled Super-Prompt Specification</label>
+          <textarea id="compiledOutput" readonly></textarea>
+        </div>
       </div>
-
     </main>
   </div>
 
   <script>
-    // Default rule template factory
-    function createDefaultRules() {
+    const POS_OPTIONS = [
+      "Unconstrained",
+      "Zero Adverbs (-ly & common)",
+      "High Verb / Action-Heavy",
+      "High Noun / Concrete-Heavy",
+      "Zero Adjectives"
+    ];
+
+    const VOICE_OPTIONS = [
+      "100% Active Voice",
+      "80% Active / 20% Passive",
+      "50/50 Split",
+      "100% Passive Voice"
+    ];
+
+    const POV_OPTIONS = [
+      "Third Person Objective (he/she/it/they)",
+      "First Person (I/we)",
+      "Second Person (you)",
+      "Zero Pronouns Allowed"
+    ];
+
+    function makeDefaultRules() {
       return {
+        syllableMedian: 2,
+        letterMedian: 5,
         anchorWord: "",
         anchorCount: 2,
         bannedWords: "",
-        posStyle: "Zero Adverbs (-ly & common)",
-        voice: "100% Active Voice",
-        pov: "Third Person Objective (he/she/it/they)"
+        posConstraint: "Zero Adverbs (-ly & common)",
+        voiceEnforcement: "100% Active Voice",
+        povFilter: "Third Person Objective (he/she/it/they)"
       };
     }
 
-    // Application state
     const state = {
-      seed: "A clockmaker repairing a 200-year-old tower clock",
-      wordCount: 120,
-      sentenceCount: 8,
-      paragraphCount: 2,
-      clusterCount: 2,
-      defaultRules: createDefaultRules(),
-      clusterConfigs: Array.from({ length: 16 }, () => ({
-        customized: false,
-        expanded: false,
-        ...createDefaultRules()
-      })),
-      sentences: Array(80).fill("")
+      seed: "",
+      wordCount: 240,
+      sentenceCount: 12,
+      paragraphCount: 4,
+      clusterCount: 3,
+      globalRules: makeDefaultRules(),
+      clusterOverrides: Array.from({ length: 16 }, () => ({})),
+      clusterOpen: Array(16).fill(false),
+      sentenceOverrides: Array.from({ length: 80 }, () => ({})),
+      sentenceOpen: Array(80).fill(false)
     };
 
-    // Cached DOM elements
     const el = {
       promptSeed: document.getElementById("promptSeed"),
       wordCount: document.getElementById("wordCount"),
@@ -321,180 +679,451 @@
       paragraphCount: document.getElementById("paragraphCount"),
       paragraphCountNum: document.getElementById("paragraphCountNum"),
       paragraphCountLabel: document.getElementById("paragraphCountLabel"),
-      globalAnchorWord: document.getElementById("globalAnchorWord"),
-      globalAnchorCount: document.getElementById("globalAnchorCount"),
-      globalBannedWords: document.getElementById("globalBannedWords"),
-      globalPosStyle: document.getElementById("globalPosStyle"),
-      globalVoice: document.getElementById("globalVoice"),
-      globalPov: document.getElementById("globalPov"),
       clusterCount: document.getElementById("clusterCount"),
       clusterCountNum: document.getElementById("clusterCountNum"),
       clusterCountLabel: document.getElementById("clusterCountLabel"),
+      globalSyllableBtns: document.getElementById("globalSyllableBtns"),
+      globalLetterBtns: document.getElementById("globalLetterBtns"),
+      globalAnchor: document.getElementById("globalAnchor"),
+      globalAnchorCount: document.getElementById("globalAnchorCount"),
+      globalBanned: document.getElementById("globalBanned"),
+      globalPos: document.getElementById("globalPos"),
+      globalVoice: document.getElementById("globalVoice"),
+      globalPov: document.getElementById("globalPov"),
       sentenceContainer: document.getElementById("sentenceContainer"),
-      actualWords: document.getElementById("actualWords"),
-      targetWords: document.getElementById("targetWords"),
-      wordMetric: document.getElementById("wordMetric"),
-      actualSentences: document.getElementById("actualSentences"),
-      actualParagraphs: document.getElementById("actualParagraphs"),
-      actualClusters: document.getElementById("actualClusters"),
-      statusNotice: document.getElementById("statusNotice"),
+      statWords: document.getElementById("statWords"),
+      statSentences: document.getElementById("statSentences"),
+      statParagraphs: document.getElementById("statParagraphs"),
+      statClusters: document.getElementById("statClusters"),
+      statCustom: document.getElementById("statCustom"),
       compiledOutput: document.getElementById("compiledOutput"),
-      fillDraftBtn: document.getElementById("fillDraftBtn"),
-      copyPromptBtn: document.getElementById("copyPromptBtn"),
-      clearBtn: document.getElementById("clearBtn")
+      essayOutput: document.getElementById("essayOutput"),
+      generateBtn: document.getElementById("generateBtn"),
+      copySpecBtn: document.getElementById("copySpecBtn"),
+      resetAllBtn: document.getElementById("resetAllBtn")
     };
-
-    const COMMON_ADVERBS = new Set([
-      "very", "really", "quite", "rather", "almost", "always", "never", "often",
-      "seldom", "sometimes", "soon", "now", "then", "here", "there", "already",
-      "still", "yet", "just", "even", "also", "too", "perhaps", "maybe", "suddenly"
-    ]);
-
-    const ADVERB_EXCEPTIONS = new Set([
-      "only", "early", "daily", "weekly", "monthly", "yearly", "friendly",
-      "lovely", "lonely", "lively", "elderly", "likely", "unlikely", "holy",
-      "ugly", "silly", "belly", "jelly", "folly", "ally", "rally", "supply",
-      "reply", "apply", "fly", "rely", "family", "assembly", "monopoly"
-    ]);
-
-    const PRONOUN_GROUPS = {
-      first: new Set(["i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "ourselves"]),
-      second: new Set(["you", "your", "yours", "yourself", "yourselves"]),
-      third: new Set(["he", "him", "his", "himself", "she", "her", "hers", "herself", "it", "its", "itself", "they", "them", "their", "theirs", "themselves"])
-    };
-
-    function countWords(text) {
-      const trimmed = text.trim();
-      if (!trimmed) return 0;
-      return trimmed.split(/\s+/).length;
-    }
-
-    function tokenizeWords(text) {
-      return text
-        .toLowerCase()
-        .replace(/[^a-z0-9'\s-]/g, " ")
-        .split(/\s+/)
-        .filter(Boolean);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
 
     function clamp(val, min, max) {
-      const parsed = parseInt(val, 10);
-      if (Number.isNaN(parsed)) return min;
-      return Math.max(min, Math.min(max, parsed));
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
     }
 
-    function getClusterRule(clusterIdx) {
-      const cfg = state.clusterConfigs[clusterIdx];
-      if (!cfg.customized) {
-        return { ...state.defaultRules, customized: false, expanded: cfg.expanded };
-      }
-      return cfg;
+    function getEffectiveClusterRules(cIdx) {
+      return {
+        ...state.globalRules,
+        ...state.clusterOverrides[cIdx]
+      };
     }
 
-    function propagateDefaultRules() {
-      for (let i = 0; i < state.clusterConfigs.length; i++) {
-        if (!state.clusterConfigs[i].customized) {
-          Object.assign(state.clusterConfigs[i], state.defaultRules);
-        }
+    function getEffectiveSentenceRules(sIdx, cIdx) {
+      return {
+        ...state.globalRules,
+        ...state.clusterOverrides[cIdx],
+        ...state.sentenceOverrides[sIdx]
+      };
+    }
+
+    function hasKeys(obj) {
+      return Object.keys(obj).length > 0;
+    }
+
+    function renderGlobalButtons() {
+      el.globalSyllableBtns.innerHTML = "";
+      for (let v = 1; v <= 7; v++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-btn" + (state.globalRules.syllableMedian === v ? " active" : "");
+        btn.textContent = v;
+        btn.addEventListener("click", () => {
+          state.globalRules.syllableMedian = v;
+          renderGlobalButtons();
+          renderWorkspace();
+        });
+        el.globalSyllableBtns.appendChild(btn);
+      }
+
+      el.globalLetterBtns.innerHTML = "";
+      for (let v = 3; v <= 9; v++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-btn" + (state.globalRules.letterMedian === v ? " active" : "");
+        btn.textContent = v;
+        btn.addEventListener("click", () => {
+          state.globalRules.letterMedian = v;
+          renderGlobalButtons();
+          renderWorkspace();
+        });
+        el.globalLetterBtns.appendChild(btn);
       }
     }
 
-    // Validate a single sentence against its Cluster's active rules
-    function auditSentence(text, rule) {
-      const issues = [];
-      const trimmed = text.trim();
-      if (!trimmed) return issues;
+    function buildRuleDrawer(effective, onChange) {
+      const drawer = document.createElement("div");
+      drawer.className = "rule-drawer";
 
-      const words = tokenizeWords(trimmed);
+      // Anchor Word
+      const anchorWrap = document.createElement("div");
+      anchorWrap.className = "field";
+      anchorWrap.innerHTML = `<label>Anchor Word (Optional)</label>`;
+      const anchorInput = document.createElement("input");
+      anchorInput.type = "text";
+      anchorInput.placeholder = "e.g., lantern";
+      anchorInput.value = effective.anchorWord;
+      anchorInput.addEventListener("input", (e) => onChange("anchorWord", e.target.value));
+      anchorWrap.appendChild(anchorInput);
+      drawer.appendChild(anchorWrap);
 
-      // 1. Banned words
-      const bannedList = rule.bannedWords
-        .split(",")
-        .map((w) => w.trim().toLowerCase())
-        .filter(Boolean);
-      for (const banned of bannedList) {
-        if (words.includes(banned)) {
-          issues.push(`Banned: "${banned}"`);
-        }
-      }
+      // Exact Count
+      const countWrap = document.createElement("div");
+      countWrap.className = "field";
+      countWrap.innerHTML = `<label>Exact Count</label>`;
+      const countSel = document.createElement("select");
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = `${n}×`;
+        if (Number(effective.anchorCount) === n) opt.selected = true;
+        countSel.appendChild(opt);
+      });
+      countSel.addEventListener("change", (e) => onChange("anchorCount", Number(e.target.value)));
+      countWrap.appendChild(countSel);
+      drawer.appendChild(countWrap);
 
-      // 2. POS / Style Constraint
-      if (rule.posStyle === "Zero Adverbs (-ly & common)") {
-        const foundAdverbs = words.filter(
-          (w) => (w.length > 3 && w.endsWith("ly") && !ADVERB_EXCEPTIONS.has(w)) || COMMON_ADVERBS.has(w)
-        );
-        if (foundAdverbs.length > 0) {
-          issues.push(`Adverb: "${foundAdverbs[0]}"`);
-        }
-      }
+      // Banned Words
+      const bannedWrap = document.createElement("div");
+      bannedWrap.className = "field";
+      bannedWrap.innerHTML = `<label>Banned Words (Comma-separated)</label>`;
+      const bannedInput = document.createElement("input");
+      bannedInput.type = "text";
+      bannedInput.placeholder = "e.g., very, suddenly";
+      bannedInput.value = effective.bannedWords;
+      bannedInput.addEventListener("input", (e) => onChange("bannedWords", e.target.value));
+      bannedWrap.appendChild(bannedInput);
+      drawer.appendChild(bannedWrap);
 
-      // 3. Voice Enforcement
-      const passiveRegex = /\b(am|is|are|was|were|be|been|being)\s+([a-z]+ed|broken|built|caught|chosen|done|drawn|driven|eaten|fallen|felt|found|forgotten|given|gone|grown|heard|held|hidden|kept|known|laid|led|left|lost|made|met|paid|put|read|ridden|rung|risen|run|said|seen|sent|set|shaken|shown|shut|sung|sat|slept|spoken|spent|stood|stolen|struck|swept|swum|taken|taught|thought|thrown|told|understood|woken|worn|won|written)\b/i;
-      const hasPassive = passiveRegex.test(trimmed);
+      // POS / Style
+      const posWrap = document.createElement("div");
+      posWrap.className = "field";
+      posWrap.innerHTML = `<label>POS / Style Constraint</label>`;
+      const posSel = document.createElement("select");
+      POS_OPTIONS.forEach((optVal) => {
+        const opt = document.createElement("option");
+        opt.value = optVal;
+        opt.textContent = optVal;
+        if (effective.posConstraint === optVal) opt.selected = true;
+        posSel.appendChild(opt);
+      });
+      posSel.addEventListener("change", (e) => onChange("posConstraint", e.target.value));
+      posWrap.appendChild(posSel);
+      drawer.appendChild(posWrap);
 
-      if (rule.voice === "100% Active Voice" && hasPassive) {
-        issues.push("Passive voice");
-      } else if (rule.voice === "100% Passive Voice" && !hasPassive) {
-        issues.push("Needs passive voice");
-      }
+      // Voice Enforcement
+      const voiceWrap = document.createElement("div");
+      voiceWrap.className = "field";
+      voiceWrap.innerHTML = `<label>Voice Enforcement</label>`;
+      const voiceSel = document.createElement("select");
+      VOICE_OPTIONS.forEach((optVal) => {
+        const opt = document.createElement("option");
+        opt.value = optVal;
+        opt.textContent = optVal;
+        if (effective.voiceEnforcement === optVal) opt.selected = true;
+        voiceSel.appendChild(opt);
+      });
+      voiceSel.addEventListener("change", (e) => onChange("voiceEnforcement", e.target.value));
+      voiceWrap.appendChild(voiceSel);
+      drawer.appendChild(voiceWrap);
 
-      // 4. Point of View / Pronoun Filter
-      if (rule.pov === "Third Person Objective (he/she/it/they)") {
-        const bad = words.find((w) => PRONOUN_GROUPS.first.has(w) || PRONOUN_GROUPS.second.has(w));
-        if (bad) issues.push(`Non-3rd POV: "${bad}"`);
-      } else if (rule.pov === "First Person (I/me/we/us)") {
-        const bad = words.find((w) => PRONOUN_GROUPS.second.has(w) || PRONOUN_GROUPS.third.has(w));
-        if (bad) issues.push(`Non-1st POV: "${bad}"`);
-      } else if (rule.pov === "Second Person (you/your)") {
-        const bad = words.find((w) => PRONOUN_GROUPS.first.has(w) || PRONOUN_GROUPS.third.has(w));
-        if (bad) issues.push(`Non-2nd POV: "${bad}"`);
-      } else if (rule.pov === "Zero Pronouns Allowed") {
-        const bad = words.find(
-          (w) => PRONOUN_GROUPS.first.has(w) || PRONOUN_GROUPS.second.has(w) || PRONOUN_GROUPS.third.has(w)
-        );
-        if (bad) issues.push(`Pronoun: "${bad}"`);
-      }
+      // POV Filter
+      const povWrap = document.createElement("div");
+      povWrap.className = "field";
+      povWrap.innerHTML = `<label>Point of View / Pronoun Filter</label>`;
+      const povSel = document.createElement("select");
+      POV_OPTIONS.forEach((optVal) => {
+        const opt = document.createElement("option");
+        opt.value = optVal;
+        opt.textContent = optVal;
+        if (effective.povFilter === optVal) opt.selected = true;
+        povSel.appendChild(opt);
+      });
+      povSel.addEventListener("change", (e) => onChange("povFilter", e.target.value));
+      povWrap.appendChild(povSel);
+      drawer.appendChild(povWrap);
 
-      return issues;
+      return drawer;
     }
 
-    // Count occurrences of anchor word inside a cluster's sentences
-    function countClusterAnchorHits(startIdx, size, anchorWord) {
-      const target = anchorWord.trim().toLowerCase();
-      if (!target) return 0;
-      let count = 0;
-      for (let i = startIdx; i < startIdx + size; i++) {
-        const words = tokenizeWords(state.sentences[i] || "");
-        for (const w of words) {
-          if (w === target) count++;
-        }
+    function getParagraphStarts() {
+      const total = state.sentenceCount;
+      const paras = Math.min(state.paragraphCount, total);
+      const baseSize = Math.floor(total / paras);
+      const remainder = total % paras;
+      const starts = new Map();
+      let idx = 0;
+      for (let p = 0; p < paras; p++) {
+        starts.set(idx, p + 1);
+        idx += baseSize + (p < remainder ? 1 : 0);
       }
-      return count;
+      return starts;
+    }
+
+    function renderWorkspace() {
+      el.sentenceContainer.innerHTML = "";
+      const total = state.sentenceCount;
+      const clusters = Math.min(state.clusterCount, total);
+      const baseSize = Math.floor(total / clusters);
+      const remainder = total % clusters;
+      const paraStarts = getParagraphStarts();
+
+      let sIdx = 0;
+      let customSentenceTotal = 0;
+
+      for (let c = 0; c < clusters; c++) {
+        const size = baseSize + (c < remainder ? 1 : 0);
+        const start = sIdx + 1;
+        const end = sIdx + size;
+        const cRules = getEffectiveClusterRules(c);
+        const cCustom = hasKeys(state.clusterOverrides[c]);
+
+        const block = document.createElement("div");
+        block.className = "cluster-block";
+
+        // Cluster Header
+        const header = document.createElement("div");
+        header.className = "cluster-header";
+
+        const titleSide = document.createElement("div");
+        titleSide.className = "cluster-title";
+        titleSide.innerHTML = `<span>Cluster ${c + 1} (S ${start} – S ${end})</span>`;
+        if (cCustom) {
+          const b = document.createElement("span");
+          b.className = "badge custom";
+          b.textContent = "Custom Cluster";
+          titleSide.appendChild(b);
+        }
+
+        const btnSide = document.createElement("div");
+        btnSide.style.display = "flex";
+        btnSide.style.gap = "6px";
+
+        const toggleClusterBtn = document.createElement("button");
+        toggleClusterBtn.type = "button";
+        toggleClusterBtn.className = "mini-btn";
+        toggleClusterBtn.textContent = state.clusterOpen[c] ? "Hide Cluster Rules" : "Edit Cluster Rules";
+        toggleClusterBtn.addEventListener("click", () => {
+          state.clusterOpen[c] = !state.clusterOpen[c];
+          renderWorkspace();
+        });
+        btnSide.appendChild(toggleClusterBtn);
+
+        if (cCustom) {
+          const resetCBtn = document.createElement("button");
+          resetCBtn.type = "button";
+          resetCBtn.className = "mini-btn";
+          resetCBtn.textContent = "Reset";
+          resetCBtn.addEventListener("click", () => {
+            state.clusterOverrides[c] = {};
+            renderWorkspace();
+          });
+          btnSide.appendChild(resetCBtn);
+        }
+
+        header.appendChild(titleSide);
+        header.appendChild(btnSide);
+        block.appendChild(header);
+
+        // Cluster Rules Drawer
+        if (state.clusterOpen[c]) {
+          const cDrawer = buildRuleDrawer(cRules, (field, val) => {
+            state.clusterOverrides[c][field] = val;
+            compileSpec();
+          });
+          block.appendChild(cDrawer);
+        }
+
+        // Sentences inside Cluster
+        for (let i = 0; i < size; i++) {
+          const currentIdx = sIdx;
+          const num = currentIdx + 1;
+
+          if (paraStarts.has(currentIdx)) {
+            const pTag = document.createElement("div");
+            pTag.className = "para-divider";
+            pTag.textContent = `Paragraph ${paraStarts.get(currentIdx)}`;
+            block.appendChild(pTag);
+          }
+
+          const sRules = getEffectiveSentenceRules(currentIdx, c);
+          const sCustom = hasKeys(state.sentenceOverrides[currentIdx]);
+          if (sCustom) customSentenceTotal++;
+
+          const card = document.createElement("div");
+          card.className = "sentence-card" + (sCustom ? " is-custom" : "");
+
+          const top = document.createElement("div");
+          top.className = "sentence-top";
+
+          const left = document.createElement("div");
+          left.className = "s-left";
+          left.innerHTML = `<span class="s-tag">S ${num}</span>`;
+          if (sCustom) {
+            const sb = document.createElement("span");
+            sb.className = "badge custom";
+            sb.textContent = "Custom";
+            left.appendChild(sb);
+          }
+
+          const controls = document.createElement("div");
+          controls.className = "s-controls";
+
+          // Syllable Median 1-7 buttons
+          const sylPicker = document.createElement("div");
+          sylPicker.className = "median-picker";
+          sylPicker.innerHTML = `<span class="median-label">Syllables:</span>`;
+          for (let sv = 1; sv <= 7; sv++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "pill-btn" + (sRules.syllableMedian === sv ? " active" : "");
+            b.textContent = sv;
+            b.addEventListener("click", () => {
+              state.sentenceOverrides[currentIdx].syllableMedian = sv;
+              renderWorkspace();
+            });
+            sylPicker.appendChild(b);
+          }
+          controls.appendChild(sylPicker);
+
+          // Letter Length Median 3-9 buttons
+          const letPicker = document.createElement("div");
+          letPicker.className = "median-picker";
+          letPicker.innerHTML = `<span class="median-label">Letters:</span>`;
+          for (let lv = 3; lv <= 9; lv++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "pill-btn" + (sRules.letterMedian === lv ? " active" : "");
+            b.textContent = lv;
+            b.addEventListener("click", () => {
+              state.sentenceOverrides[currentIdx].letterMedian = lv;
+              renderWorkspace();
+            });
+            letPicker.appendChild(b);
+          }
+          controls.appendChild(letPicker);
+
+          // Edit Rules Drawer Toggle
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "mini-btn";
+          editBtn.textContent = state.sentenceOpen[currentIdx] ? "Hide Rules" : "Edit Rules";
+          editBtn.addEventListener("click", () => {
+            state.sentenceOpen[currentIdx] = !state.sentenceOpen[currentIdx];
+            renderWorkspace();
+          });
+          controls.appendChild(editBtn);
+
+          if (sCustom) {
+            const resetSBtn = document.createElement("button");
+            resetSBtn.type = "button";
+            resetSBtn.className = "mini-btn";
+            resetSBtn.textContent = "Reset";
+            resetSBtn.addEventListener("click", () => {
+              state.sentenceOverrides[currentIdx] = {};
+              renderWorkspace();
+            });
+            controls.appendChild(resetSBtn);
+          }
+
+          top.appendChild(left);
+          top.appendChild(controls);
+          card.appendChild(top);
+
+          if (state.sentenceOpen[currentIdx]) {
+            const sDrawer = buildRuleDrawer(sRules, (field, val) => {
+              state.sentenceOverrides[currentIdx][field] = val;
+              compileSpec();
+            });
+            card.appendChild(sDrawer);
+          }
+
+          block.appendChild(card);
+          sIdx++;
+        }
+
+        el.sentenceContainer.appendChild(block);
+      }
+
+      const effectiveParas = Math.min(state.paragraphCount, total);
+      el.statWords.textContent = state.wordCount;
+      el.statSentences.textContent = total;
+      el.statParagraphs.textContent = effectiveParas;
+      el.statClusters.textContent = clusters;
+      el.statCustom.textContent = customSentenceTotal;
+
+      compileSpec();
+    }
+
+    function compileSpec() {
+      const total = state.sentenceCount;
+      const clusters = Math.min(state.clusterCount, total);
+      const effectiveParas = Math.min(state.paragraphCount, total);
+      const baseSize = Math.floor(total / clusters);
+      const remainder = total % clusters;
+      const paraStarts = getParagraphStarts();
+
+      const lines = [
+        `ESSAY SUPER-PROMPT SPECIFICATION`,
+        `Prompt Seed (Subject): ${state.seed.trim() || "(Pick a subject)"}`,
+        `Total Word Count Target: ${state.wordCount}`,
+        `Total Sentence Count: ${total}`,
+        `Total Paragraph Count: ${effectiveParas}`,
+        `Total Cluster Count: ${clusters}`,
+        ``
+      ];
+
+      let sIdx = 0;
+      for (let c = 0; c < clusters; c++) {
+        const size = baseSize + (c < remainder ? 1 : 0);
+        const cRules = getEffectiveClusterRules(c);
+        lines.push(`=== CLUSTER ${c + 1} (S ${sIdx + 1} – S ${sIdx + size}) ===`);
+        if (cRules.anchorWord.trim()) {
+          lines.push(`Cluster Anchor Word: "${cRules.anchorWord.trim()}" (Exact Count: ${cRules.anchorCount}×)`);
+        }
+        if (cRules.bannedWords.trim()) {
+          lines.push(`Cluster Banned Words: ${cRules.bannedWords.trim()}`);
+        }
+        lines.push(`Cluster POS/Style: ${cRules.posConstraint} | Voice: ${cRules.voiceEnforcement} | POV: ${cRules.povFilter}`);
+
+        for (let i = 0; i < size; i++) {
+          if (paraStarts.has(sIdx)) {
+            lines.push(`-- [Start Paragraph ${paraStarts.get(sIdx)}] --`);
+          }
+          const sr = getEffectiveSentenceRules(sIdx, c);
+          const extras = [];
+          if (sr.anchorWord.trim()) extras.push(`Anchor="${sr.anchorWord.trim()}" (${sr.anchorCount}×)`);
+          if (sr.bannedWords.trim()) extras.push(`Banned=[${sr.bannedWords.trim()}]`);
+          extras.push(`POS=${sr.posConstraint}`);
+          extras.push(`Voice=${sr.voiceEnforcement}`);
+          extras.push(`POV=${sr.povFilter}`);
+
+          lines.push(
+            `S ${sIdx + 1}: SyllableMedian=${sr.syllableMedian} | LetterMedian=${sr.letterMedian} | ${extras.join(" | ")}`
+          );
+          sIdx++;
+        }
+        lines.push(``);
+      }
+
+      el.compiledOutput.value = lines.join("\n");
     }
 
     function syncControl(key, min, max, value) {
       const clamped = clamp(value, min, max);
       state[key] = clamped;
 
-      const maxAllowedParagraphs = Math.min(6, state.sentenceCount);
-      if (state.paragraphCount > maxAllowedParagraphs) {
-        state.paragraphCount = maxAllowedParagraphs;
+      if (key === "sentenceCount" && state.paragraphCount > clamped) {
+        state.paragraphCount = clamped;
       }
 
-      updateControlDisplays();
-      renderSentenceList();
-      updateTotals();
-    }
-
-    function updateControlDisplays() {
       el.wordCount.value = state.wordCount;
       el.wordCountNum.value = state.wordCount;
       el.wordCountLabel.textContent = state.wordCount;
@@ -513,467 +1142,14 @@
       el.clusterCount.value = state.clusterCount;
       el.clusterCountNum.value = state.clusterCount;
       el.clusterCountLabel.textContent = state.clusterCount;
+
+      renderWorkspace();
     }
 
-    function getParagraphStarts() {
-      const total = state.sentenceCount;
-      const paras = Math.min(6, Math.min(state.paragraphCount, total));
-      const baseSize = Math.floor(total / paras);
-      const remainder = total % paras;
-      const starts = new Map();
-
-      let idx = 0;
-      for (let p = 0; p < paras; p++) {
-        starts.set(idx, p + 1);
-        idx += baseSize + (p < remainder ? 1 : 0);
-      }
-      return starts;
-    }
-
-    function getClusterSlices() {
-      const total = state.sentenceCount;
-      const clusters = Math.min(state.clusterCount, total);
-      const baseSize = Math.floor(total / clusters);
-      const remainder = total % clusters;
-      const slices = [];
-
-      let sentenceIndex = 0;
-      for (let c = 0; c < clusters; c++) {
-        const size = baseSize + (c < remainder ? 1 : 0);
-        slices.push({
-          clusterIdx: c,
-          startIdx: sentenceIndex,
-          size
-        });
-        sentenceIndex += size;
-      }
-      return slices;
-    }
-
-    function renderSentenceList() {
-      el.sentenceContainer.innerHTML = "";
-      const slices = getClusterSlices();
-      const paraStarts = getParagraphStarts();
-
-      for (const slice of slices) {
-        const { clusterIdx, startIdx, size } = slice;
-        const startNum = startIdx + 1;
-        const endNum = startIdx + size;
-        const rule = getClusterRule(clusterIdx);
-        const cfg = state.clusterConfigs[clusterIdx];
-
-        const block = document.createElement("div");
-        block.className = "bg-white border border-[#dcd8d0] rounded-xl p-4 shadow-sm space-y-3";
-
-        // Cluster Top Header
-        const header = document.createElement("div");
-        header.className = "flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#f0ede6]";
-
-        const leftTitle = document.createElement("div");
-        leftTitle.className = "flex items-center gap-2";
-        leftTitle.innerHTML = `
-          <span class="text-xs font-bold uppercase tracking-wider text-[#1c1b19]">Cluster ${clusterIdx + 1}</span>
-          <span class="text-xs font-semibold tabular-nums text-[#6b675f]">(S ${startNum} – S ${endNum})</span>
-          ${cfg.customized ? '<span class="text-[10px] font-semibold bg-[#eef4f6] text-[#1f4e5f] px-2 py-0.5 rounded-full">Custom</span>' : ''}
-        `;
-
-        const rightControls = document.createElement("div");
-        rightControls.className = "flex items-center gap-2";
-
-        // Live Anchor status badge for this cluster
-        const anchorStatus = document.createElement("span");
-        anchorStatus.id = `cluster-anchor-badge-${clusterIdx}`;
-        anchorStatus.className = "text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full";
-        updateClusterAnchorBadgeElement(anchorStatus, startIdx, size, rule);
-
-        const toggleRulesBtn = document.createElement("button");
-        toggleRulesBtn.type = "button";
-        toggleRulesBtn.className = "text-xs font-semibold text-[#1f4e5f] hover:underline px-2 py-0.5 rounded";
-        toggleRulesBtn.textContent = cfg.expanded ? "Hide Cluster Rules" : "Edit Cluster Rules";
-        toggleRulesBtn.addEventListener("click", () => {
-          state.clusterConfigs[clusterIdx].expanded = !state.clusterConfigs[clusterIdx].expanded;
-          renderSentenceList();
-        });
-
-        rightControls.appendChild(anchorStatus);
-        rightControls.appendChild(toggleRulesBtn);
-        header.appendChild(leftTitle);
-        header.appendChild(rightControls);
-        block.appendChild(header);
-
-        // Compact Rule Summary Strip inside Cluster
-        const summaryStrip = document.createElement("div");
-        summaryStrip.className = "flex flex-wrap items-center gap-1.5 text-[11px] text-[#6b675f]";
-        const anchorTag = rule.anchorWord.trim()
-          ? `Anchor: "${escapeHtml(rule.anchorWord.trim())}" (${rule.anchorCount === 0 ? "Any" : rule.anchorCount + "×"})`
-          : "No Anchor";
-        const bannedTag = rule.bannedWords.trim()
-          ? `Banned: ${escapeHtml(rule.bannedWords.trim())}`
-          : "No Banned Words";
-        summaryStrip.innerHTML = `
-          <span class="bg-[#f6f5f2] border border-[#e5e1d8] px-2 py-0.5 rounded-md">${anchorTag}</span>
-          <span class="bg-[#f6f5f2] border border-[#e5e1d8] px-2 py-0.5 rounded-md">${bannedTag}</span>
-          <span class="bg-[#f6f5f2] border border-[#e5e1d8] px-2 py-0.5 rounded-md">${escapeHtml(rule.posStyle)}</span>
-          <span class="bg-[#f6f5f2] border border-[#e5e1d8] px-2 py-0.5 rounded-md">${escapeHtml(rule.voice)}</span>
-          <span class="bg-[#f6f5f2] border border-[#e5e1d8] px-2 py-0.5 rounded-md">${escapeHtml(rule.pov)}</span>
-        `;
-        block.appendChild(summaryStrip);
-
-        // Expandable Per-Cluster Rule Editor
-        if (cfg.expanded) {
-          const editorBox = document.createElement("div");
-          editorBox.className = "bg-[#faf9f6] border border-[#e5e1d8] rounded-xl p-3 space-y-3";
-          editorBox.innerHTML = `
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[#1c1b19]">Cluster ${clusterIdx + 1} Rules</span>
-              ${cfg.customized ? `<button type="button" data-reset-cluster="${clusterIdx}" class="text-[11px] font-semibold text-[#b44332] hover:underline">Reset to Sidebar Defaults</button>` : ""}
-            </div>
-            <div class="grid grid-cols-12 gap-2">
-              <div class="col-span-8 space-y-1">
-                <label class="block text-[11px] font-semibold text-[#1c1b19]">Anchor Word (Optional)</label>
-                <input type="text" data-c-field="anchorWord" data-c-idx="${clusterIdx}" value="${escapeHtml(rule.anchorWord)}" placeholder="e.g., lantern" class="w-full rounded-lg border border-[#dcd8d0] bg-white px-2.5 py-1 text-xs focus:outline-none focus:border-[#1f4e5f]" />
-              </div>
-              <div class="col-span-4 space-y-1">
-                <label class="block text-[11px] font-semibold text-[#1c1b19]">Exact Count</label>
-                <select data-c-field="anchorCount" data-c-idx="${clusterIdx}" class="w-full rounded-lg border border-[#dcd8d0] bg-white px-2 py-1 text-xs focus:outline-none focus:border-[#1f4e5f]">
-                  ${[0, 1, 2, 3, 4, 5].map(n => `<option value="${n}" ${Number(rule.anchorCount) === n ? "selected" : ""}>${n === 0 ? "None" : n + "×"}</option>`).join("")}
-                </select>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <label class="block text-[11px] font-semibold text-[#1c1b19]">Banned Words (Comma-separated)</label>
-              <input type="text" data-c-field="bannedWords" data-c-idx="${clusterIdx}" value="${escapeHtml(rule.bannedWords)}" placeholder="e.g., very, suddenly, just" class="w-full rounded-lg border border-[#dcd8d0] bg-white px-2.5 py-1 text-xs focus:outline-none focus:border-[#1f4e5f]" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="space-y-1">
-                <label class="block text-[11px] font-semibold text-[#1c1b19]">POS / Style Constraint</label>
-                <select data-c-field="posStyle" data-c-idx="${clusterIdx}" class="w-full rounded-lg border border-[#dcd8d0] bg-white px-2 py-1 text-xs focus:outline-none focus:border-[#1f4e5f]">
-                  ${["Unconstrained / Balanced", "Zero Adverbs (-ly & common)", "Zero Adjectives", "High Verb / Action-Heavy", "High Noun / Concrete-Heavy"]
-                    .map(opt => `<option value="${opt}" ${rule.posStyle === opt ? "selected" : ""}>${opt}</option>`).join("")}
-                </select>
-              </div>
-              <div class="space-y-1">
-                <label class="block text-[11px] font-semibold text-[#1c1b19]">Voice Enforcement</label>
-                <select data-c-field="voice" data-c-idx="${clusterIdx}" class="w-full rounded-lg border border-[#dcd8d0] bg-white px-2 py-1 text-xs focus:outline-none focus:border-[#1f4e5f]">
-                  ${["Unconstrained", "100% Active Voice", "80% Active / 20% Passive", "100% Passive Voice"]
-                    .map(opt => `<option value="${opt}" ${rule.voice === opt ? "selected" : ""}>${opt}</option>`).join("")}
-                </select>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <label class="block text-[11px] font-semibold text-[#1c1b19]">Point of View / Pronoun Filter</label>
-              <select data-c-field="pov" data-c-idx="${clusterIdx}" class="w-full rounded-lg border border-[#dcd8d0] bg-white px-2 py-1 text-xs focus:outline-none focus:border-[#1f4e5f]">
-                ${["Unconstrained", "Third Person Objective (he/she/it/they)", "First Person (I/me/we/us)", "Second Person (you/your)", "Zero Pronouns Allowed"]
-                  .map(opt => `<option value="${opt}" ${rule.pov === opt ? "selected" : ""}>${opt}</option>`).join("")}
-              </select>
-            </div>
-          `;
-
-          // Bind per-cluster inputs
-          editorBox.querySelectorAll("[data-c-field]").forEach((ctrl) => {
-            const eventName = ctrl.tagName === "SELECT" ? "change" : "input";
-            ctrl.addEventListener(eventName, (e) => {
-              const idx = parseInt(e.target.dataset.cIdx, 10);
-              const field = e.target.dataset.cField;
-              const val = field === "anchorCount" ? parseInt(e.target.value, 10) : e.target.value;
-              state.clusterConfigs[idx].customized = true;
-              state.clusterConfigs[idx][field] = val;
-              renderSentenceList();
-              updateTotals();
-            });
-          });
-
-          const resetBtn = editorBox.querySelector("[data-reset-cluster]");
-          if (resetBtn) {
-            resetBtn.addEventListener("click", () => {
-              state.clusterConfigs[clusterIdx] = {
-                customized: false,
-                expanded: true,
-                ...state.defaultRules
-              };
-              renderSentenceList();
-              updateTotals();
-            });
-          }
-
-          block.appendChild(editorBox);
-        }
-
-        // Sentences inside this Cluster
-        for (let i = 0; i < size; i++) {
-          const idx = startIdx + i;
-          const num = idx + 1;
-
-          if (paraStarts.has(idx)) {
-            const pTag = document.createElement("div");
-            pTag.className = "inline-block text-[11px] font-bold text-[#1f4e5f] bg-[#eef4f6] px-2.5 py-0.5 rounded mt-1";
-            pTag.textContent = `Paragraph ${paraStarts.get(idx)}`;
-            block.appendChild(pTag);
-          }
-
-          const sentenceWrap = document.createElement("div");
-          sentenceWrap.className = "space-y-1";
-
-          const row = document.createElement("div");
-          row.className = "grid grid-cols-[52px_1fr_54px] gap-2.5 items-center";
-
-          const tag = document.createElement("div");
-          tag.className = "text-xs font-bold tabular-nums text-[#1f4e5f] select-none";
-          tag.textContent = `S ${num}`;
-
-          const input = document.createElement("input");
-          input.type = "text";
-          input.value = state.sentences[idx];
-          input.placeholder = `Write or edit S ${num}...`;
-          input.dataset.index = idx;
-          input.className = "w-full rounded-lg border border-[#dcd8d0] bg-[#fcfcfb] px-3 py-1.5 text-sm text-[#1c1b19] focus:outline-none focus:border-[#1f4e5f] focus:bg-white transition";
-
-          const wordBadge = document.createElement("div");
-          wordBadge.className = "text-xs text-[#6b675f] text-right tabular-nums";
-          wordBadge.textContent = `${countWords(state.sentences[idx])} w`;
-
-          const issueLine = document.createElement("div");
-          issueLine.className = "pl-[62px] text-[11px] font-medium text-[#b44332] hidden";
-
-          const refreshRowValidation = () => {
-            const currentRule = getClusterRule(clusterIdx);
-            const issues = auditSentence(state.sentences[idx], currentRule);
-            if (issues.length > 0) {
-              input.classList.add("border-[#b44332]", "bg-[#fff8f6]");
-              input.classList.remove("border-[#dcd8d0]", "bg-[#fcfcfb]");
-              issueLine.textContent = issues.join(" · ");
-              issueLine.classList.remove("hidden");
-            } else {
-              input.classList.remove("border-[#b44332]", "bg-[#fff8f6]");
-              input.classList.add("border-[#dcd8d0]", "bg-[#fcfcfb]");
-              issueLine.textContent = "";
-              issueLine.classList.add("hidden");
-            }
-            const badgeEl = document.getElementById(`cluster-anchor-badge-${clusterIdx}`);
-            if (badgeEl) {
-              updateClusterAnchorBadgeElement(badgeEl, startIdx, size, currentRule);
-            }
-          };
-
-          input.addEventListener("input", (e) => {
-            const targetIdx = parseInt(e.target.dataset.index, 10);
-            state.sentences[targetIdx] = e.target.value;
-            wordBadge.textContent = `${countWords(e.target.value)} w`;
-            refreshRowValidation();
-            updateTotals();
-          });
-
-          row.appendChild(tag);
-          row.appendChild(input);
-          row.appendChild(wordBadge);
-          sentenceWrap.appendChild(row);
-          sentenceWrap.appendChild(issueLine);
-          block.appendChild(sentenceWrap);
-
-          refreshRowValidation();
-        }
-
-        el.sentenceContainer.appendChild(block);
-      }
-    }
-
-    function updateClusterAnchorBadgeElement(badgeEl, startIdx, size, rule) {
-      const anchor = rule.anchorWord.trim();
-      const targetCount = Number(rule.anchorCount);
-      if (!anchor || targetCount === 0) {
-        badgeEl.textContent = "Anchor: Optional";
-        badgeEl.className = "text-[11px] font-medium tabular-nums px-2 py-0.5 rounded-full bg-[#f6f5f2] text-[#6b675f]";
-        return;
-      }
-      const hits = countClusterAnchorHits(startIdx, size, anchor);
-      badgeEl.textContent = `"${anchor}": ${hits}/${targetCount}×`;
-      if (hits === targetCount) {
-        badgeEl.className = "text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#e6f3ec] text-[#2c6e49]";
-      } else {
-        badgeEl.className = "text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#fbece9] text-[#b44332]";
-      }
-    }
-
-    function updateTotals() {
-      const active = state.sentences.slice(0, state.sentenceCount);
-      const totalWords = active.reduce((sum, s) => sum + countWords(s), 0);
-      const effectiveParas = Math.min(6, Math.min(state.paragraphCount, state.sentenceCount));
-      const slices = getClusterSlices();
-      const effectiveClusters = slices.length;
-
-      el.actualWords.textContent = totalWords;
-      el.targetWords.textContent = state.wordCount;
-      el.actualSentences.textContent = state.sentenceCount;
-      el.actualParagraphs.textContent = effectiveParas;
-      el.actualClusters.textContent = effectiveClusters;
-
-      el.actualWords.classList.remove("text-[#b44332]", "text-[#2c6e49]");
-      if (totalWords > state.wordCount) {
-        el.actualWords.classList.add("text-[#b44332]");
-      } else if (totalWords === state.wordCount && totalWords > 0) {
-        el.actualWords.classList.add("text-[#2c6e49]");
-      }
-
-      const clusterSummaries = slices.map((s) => {
-        const r = getClusterRule(s.clusterIdx);
-        const anchorPart = r.anchorWord.trim()
-          ? `Anchor="${r.anchorWord.trim()}" (${r.anchorCount === 0 ? "Any" : r.anchorCount + "×"})`
-          : "Anchor=None";
-        const bannedPart = r.bannedWords.trim() ? `Banned=[${r.bannedWords.trim()}]` : "Banned=None";
-        return `Cluster ${s.clusterIdx + 1} (S ${s.startIdx + 1}–S ${s.startIdx + s.size}): ${anchorPart} | ${bannedPart} | ${r.posStyle} | ${r.voice} | ${r.pov}`;
-      });
-
-      const lines = [
-        `Prompt Seed: ${state.seed || "(none)"}`,
-        `Word Count: ${state.wordCount}`,
-        `Sentence Count: ${state.sentenceCount}`,
-        `Paragraph Count: ${effectiveParas}`,
-        `Cluster Count: ${effectiveClusters}`,
-        "",
-        ...clusterSummaries,
-        "",
-        ...active.map((text, i) => `S ${i + 1}: ${text}`)
-      ];
-
-      el.compiledOutput.value = lines.join("\n");
-    }
-
-    // Generate sentences via Gemini API with smart client-side rule-aware fallback
-    async function generateSentences() {
-      const seed = state.seed.trim() || "the chosen subject";
-      const total = state.sentenceCount;
-      const slices = getClusterSlices();
-
-      el.fillDraftBtn.disabled = true;
-      el.fillDraftBtn.textContent = "Generating...";
-      el.statusNotice.textContent = "Building sentences for each cluster...";
-
-      const clusterPromptSpec = slices
-        .map((s) => {
-          const r = getClusterRule(s.clusterIdx);
-          return `- Cluster ${s.clusterIdx + 1} covers S ${s.startIdx + 1} to S ${s.startIdx + s.size}: Anchor Word="${r.anchorWord || "none"}" (Exact Count: ${r.anchorCount === 0 ? "none" : r.anchorCount + "x"}), Banned Words="${r.bannedWords || "none"}", POS/Style="${r.posStyle}", Voice="${r.voice}", POV="${r.pov}".`;
-        })
-        .join("\n");
-
-      const promptText = [
-        `Write exactly ${total} distinct sentences about: "${seed}".`,
-        `Target total word count across all ${total} sentences: approximately ${state.wordCount} words.`,
-        `Follow these exact per-cluster rules:`,
-        clusterPromptSpec,
-        `Return ONLY a JSON array of ${total} strings, one string per sentence, with no markdown fences.`
-      ].join("\n");
-
-      let generated = null;
-
-      try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const response = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: "ARRAY",
-                items: { type: "STRING" }
-              }
-            }
-          })
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawJson) {
-            const parsed = JSON.parse(rawJson);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              generated = parsed;
-            }
-          }
-        }
-      } catch (err) {
-        // Fall back cleanly to deterministic rule-aware generator
-      }
-
-      if (generated) {
-        for (let i = 0; i < total; i++) {
-          state.sentences[i] = (generated[i] || "").trim();
-        }
-        el.statusNotice.textContent = "Generated via Gemini.";
-      } else {
-        buildFallbackSentences(seed, slices);
-        el.statusNotice.textContent = "Generated locally using cluster rules.";
-      }
-
-      el.fillDraftBtn.disabled = false;
-      el.fillDraftBtn.textContent = "Generate Sentences";
-      renderSentenceList();
-      updateTotals();
-    }
-
-    function buildFallbackSentences(seed, slices) {
-      const total = state.sentenceCount;
-      const targetWordsPerSentence = Math.max(4, Math.round(state.wordCount / total));
-
-      for (const slice of slices) {
-        const rule = getClusterRule(slice.clusterIdx);
-        const anchor = rule.anchorWord.trim();
-        const anchorTarget = anchor ? Number(rule.anchorCount) : 0;
-        const bannedSet = new Set(
-          rule.bannedWords
-            .split(",")
-            .map((w) => w.trim().toLowerCase())
-            .filter(Boolean)
-        );
-
-        let anchorRemaining = anchorTarget;
-
-        for (let i = 0; i < slice.size; i++) {
-          const globalIdx = slice.startIdx + i;
-          const sentencesLeftInCluster = slice.size - i;
-
-          let subject = "The artisan";
-          if (rule.pov === "First Person (I/me/we/us)") subject = "I";
-          else if (rule.pov === "Second Person (you/your)") subject = "You";
-          else if (rule.pov === "Third Person Objective (he/she/it/they)") subject = "He";
-
-          let core = `${subject} examines ${seed} at step ${globalIdx + 1}`;
-          if (rule.voice === "100% Passive Voice") {
-            core = `The mechanism of ${seed} was inspected at step ${globalIdx + 1}`;
-          }
-
-          if (anchor && anchorRemaining > 0) {
-            const needNow = Math.ceil(anchorRemaining / sentencesLeftInCluster);
-            for (let k = 0; k < needNow && anchorRemaining > 0; k++) {
-              core += ` beside the ${anchor}`;
-              anchorRemaining--;
-            }
-          }
-
-          let words = core.split(/\s+/).filter((w) => !bannedSet.has(w.toLowerCase().replace(/[^a-z0-9]/g, "")));
-          const fillers = ["with", "steady", "focus", "inside", "the", "quiet", "workshop", "room"];
-          let fIdx = 0;
-          while (words.length < targetWordsPerSentence) {
-            const candidate = fillers[fIdx % fillers.length];
-            fIdx++;
-            if (!bannedSet.has(candidate)) {
-              words.push(candidate);
-            }
-            if (fIdx > 40) break;
-          }
-
-          const sentenceText = words.slice(0, targetWordsPerSentence).join(" ");
-          state.sentences[globalIdx] = sentenceText.charAt(0).toUpperCase() + sentenceText.slice(1) + ".";
-        }
-      }
-    }
-
-    // Bind global sidebar controls
+    // Event bindings
     el.promptSeed.addEventListener("input", (e) => {
       state.seed = e.target.value;
-      updateTotals();
+      compileSpec();
     });
 
     el.wordCount.addEventListener("input", (e) => syncControl("wordCount", 1, 1200, e.target.value));
@@ -989,80 +1165,97 @@
       syncControl("paragraphCount", 1, Math.min(6, state.sentenceCount), e.target.value)
     );
 
-    el.globalAnchorWord.addEventListener("input", (e) => {
-      state.defaultRules.anchorWord = e.target.value;
-      propagateDefaultRules();
-      renderSentenceList();
-      updateTotals();
-    });
-
-    el.globalAnchorCount.addEventListener("change", (e) => {
-      state.defaultRules.anchorCount = parseInt(e.target.value, 10);
-      propagateDefaultRules();
-      renderSentenceList();
-      updateTotals();
-    });
-
-    el.globalBannedWords.addEventListener("input", (e) => {
-      state.defaultRules.bannedWords = e.target.value;
-      propagateDefaultRules();
-      renderSentenceList();
-      updateTotals();
-    });
-
-    el.globalPosStyle.addEventListener("change", (e) => {
-      state.defaultRules.posStyle = e.target.value;
-      propagateDefaultRules();
-      renderSentenceList();
-      updateTotals();
-    });
-
-    el.globalVoice.addEventListener("change", (e) => {
-      state.defaultRules.voice = e.target.value;
-      propagateDefaultRules();
-      renderSentenceList();
-      updateTotals();
-    });
-
-    el.globalPov.addEventListener("change", (e) => {
-      state.defaultRules.pov = e.target.value;
-      propagateDefaultRules();
-      renderSentenceList();
-      updateTotals();
-    });
-
     el.clusterCount.addEventListener("input", (e) => syncControl("clusterCount", 1, 16, e.target.value));
     el.clusterCountNum.addEventListener("change", (e) => syncControl("clusterCount", 1, 16, e.target.value));
 
-    el.fillDraftBtn.addEventListener("click", generateSentences);
+    el.globalAnchor.addEventListener("input", (e) => {
+      state.globalRules.anchorWord = e.target.value;
+      renderWorkspace();
+    });
+    el.globalAnchorCount.addEventListener("change", (e) => {
+      state.globalRules.anchorCount = Number(e.target.value);
+      renderWorkspace();
+    });
+    el.globalBanned.addEventListener("input", (e) => {
+      state.globalRules.bannedWords = e.target.value;
+      renderWorkspace();
+    });
+    el.globalPos.addEventListener("change", (e) => {
+      state.globalRules.posConstraint = e.target.value;
+      renderWorkspace();
+    });
+    el.globalVoice.addEventListener("change", (e) => {
+      state.globalRules.voiceEnforcement = e.target.value;
+      renderWorkspace();
+    });
+    el.globalPov.addEventListener("change", (e) => {
+      state.globalRules.povFilter = e.target.value;
+      renderWorkspace();
+    });
 
-    el.copyPromptBtn.addEventListener("click", () => {
+    el.copySpecBtn.addEventListener("click", () => {
       el.compiledOutput.select();
-      try {
-        document.execCommand("copy");
-        el.copyPromptBtn.textContent = "Copied";
-      } catch (err) {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(el.compiledOutput.value);
-          el.copyPromptBtn.textContent = "Copied";
-        }
-      }
+      document.execCommand("copy");
+      el.copySpecBtn.textContent = "Copied";
       setTimeout(() => {
-        el.copyPromptBtn.textContent = "Copy Prompt List";
+        el.copySpecBtn.textContent = "Copy Super-Prompt Spec";
       }, 1200);
     });
 
-    el.clearBtn.addEventListener("click", () => {
-      state.sentences = Array(80).fill("");
-      el.statusNotice.textContent = "";
-      renderSentenceList();
-      updateTotals();
+    el.resetAllBtn.addEventListener("click", () => {
+      state.clusterOverrides = Array.from({ length: 16 }, () => ({}));
+      state.sentenceOverrides = Array.from({ length: 80 }, () => ({}));
+      renderWorkspace();
     });
 
-    // Initialize UI
-    updateControlDisplays();
-    renderSentenceList();
-    updateTotals();
+    el.generateBtn.addEventListener("click", async () => {
+      const subject = state.seed.trim() || "Lighthouse";
+      el.generateBtn.disabled = true;
+      el.generateBtn.textContent = "Writing Essay...";
+      el.essayOutput.value = "Generating essay from your sentence-by-sentence specification...";
+
+      try {
+        if (window.gemini && typeof window.gemini.generateText === "function") {
+          const prompt = `Write a detailed essay about "${subject}" strictly obeying every rule, paragraph break, word count target, syllable median, letter median, anchor word count, banned word, POS constraint, voice enforcement, and POV rule in this specification:\n\n${el.compiledOutput.value}\n\nOutput only the finished essay paragraphs with no commentary.`;
+          const result = await window.gemini.generateText({ prompt });
+          el.essayOutput.value = result.text || result;
+        } else {
+          const total = state.sentenceCount;
+          const paraStarts = getParagraphStarts();
+          const paragraphs = [];
+          let currentPara = [];
+
+          for (let i = 0; i < total; i++) {
+            if (paraStarts.has(i) && currentPara.length > 0) {
+              paragraphs.push(currentPara.join(" "));
+              currentPara = [];
+            }
+            const cIdx = Math.min(
+              Math.floor((i * Math.min(state.clusterCount, total)) / total),
+              Math.min(state.clusterCount, total) - 1
+            );
+            const r = getEffectiveSentenceRules(i, cIdx);
+            const anchorNote = r.anchorWord.trim() ? ` (${r.anchorWord.trim()})` : "";
+            currentPara.push(
+              `[S${i + 1}: ${subject}${anchorNote}, syl=${r.syllableMedian}, let=${r.letterMedian}, ${r.voiceEnforcement}.]`
+            );
+          }
+          if (currentPara.length > 0) paragraphs.push(currentPara.join(" "));
+          el.essayOutput.value =
+            paragraphs.join("\n\n") +
+            "\n\n(No live API key connected in standalone HTML — paste the Compiled Super-Prompt Specification on the right into any AI model to generate the full prose.)";
+        }
+      } catch (err) {
+        el.essayOutput.value = `Error generating essay: ${err.message || err}`;
+      } finally {
+        el.generateBtn.disabled = false;
+        el.generateBtn.textContent = "Generate Essay";
+      }
+    });
+
+    // Init
+    renderGlobalButtons();
+    renderWorkspace();
   </script>
 </body>
 </html>
