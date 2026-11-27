@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prose Parameter Intake Form</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased leading-relaxed py-8 px-4 sm:px-6">
+
+  <!-- Main Single-Column Container -->
+  <main class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-10">
+    
+    <!-- Form Header -->
+    <header class="border-b border-slate-200 pb-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Prose Parameter Intake Form</h1>
+        <p class="text-sm text-slate-600 mt-1">Specify exact quantitative, structural, syntactic, and lexical constraints for prose generation.</p>
+      </div>
+      <button type="button" onclick="resetDefaults()" class="self-start sm:self-auto px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors">
+        Reset Defaults
+      </button>
+    </header>
+
+    <!-- Status / Notification Banner -->
+    <div id="statusBanner" class="hidden mb-6 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium" role="status"></div>
+
+    <form id="intakeForm" class="space-y-10" onsubmit="event.preventDefault(); compileSpecification();">
+
+      <!-- SECTION 1: Core Volume & Medians -->
+      <section class="space-y-5">
+        <div class="border-b border-slate-200 pb-2">
+          <h2 class="text-base font-semibold text-slate-900">1. Core Volume &amp; Medians</h2>
+          <p class="text-xs text-slate-500">Define overall document size, sentence cap, and statistical word/syllable medians.</p>
+        </div>
+
+        <div>
+          <label for="subject" class="block text-sm font-medium text-slate-800 mb-1">Subject / Topic <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input type="text" id="subject" placeholder="e.g., A coming storm, a 10-story building, or leave blank" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="sentenceCap" class="block text-sm font-medium text-slate-800 mb-1">Sentence Count Cap (1–80)</label>
+            <input type="number" id="sentenceCap" min="1" max="80" value="80" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+
+          <div>
+            <label for="pageLimit" class="block text-sm font-medium text-slate-800 mb-1">Page Limit (1–2)</label>
+            <input type="number" id="pageLimit" min="1" max="2" value="2" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+
+          <div>
+            <label for="wordCeiling" class="block text-sm font-medium text-slate-800 mb-1">Hard Word Ceiling</label>
+            <input type="number" id="wordCeiling" min="10" max="5000" value="800" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="sentenceMedianWords" class="block text-sm font-medium text-slate-800 mb-1">Sentence Median per Word Count</label>
+            <input type="number" id="sentenceMedianWords" min="1" max="100" step="0.5" value="10" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <p class="text-xs text-slate-500 mt-1">Target median words per sentence (e.g., 10).</p>
+          </div>
+
+          <div>
+            <label for="wordMedianChars" class="block text-sm font-medium text-slate-800 mb-1">Word Median per Character Length</label>
+            <input type="number" id="wordMedianChars" min="1" max="20" step="0.5" value="5" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <p class="text-xs text-slate-500 mt-1">Target median letters per word (e.g., 5).</p>
+          </div>
+
+          <div>
+            <label for="syllableMedian" class="block text-sm font-medium text-slate-800 mb-1">Syllable Median per Word</label>
+            <input type="number" id="syllableMedian" min="1.0" max="6.0" step="0.1" value="1.5" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <p class="text-xs text-slate-500 mt-1">Target median syllables per word (e.g., 1.5).</p>
+          </div>
+
+          <div>
+            <label for="synonymTarget" class="block text-sm font-medium text-slate-800 mb-1">Synonym Median / Lexical Variety Target</label>
+            <select id="synonymTarget" onchange="toggleCustomSynonym()" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="100% unique content words (every content word synonymized)">100% unique content words (every word synonymized)</option>
+              <option value="80% unique content words">80% unique content words</option>
+              <option value="50% unique content words">50% unique content words</option>
+              <option value="custom">Custom numeric uniqueness percentage...</option>
+            </select>
+            <div id="customSynonymWrap" class="hidden mt-2">
+              <input type="number" id="customSynonymVal" min="1" max="100" value="90" placeholder="Enter % (1-100)" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Structural & Boundary Facts -->
+      <section class="space-y-5">
+        <div class="border-b border-slate-200 pb-2">
+          <h2 class="text-base font-semibold text-slate-900">2. Structural &amp; Boundary Facts</h2>
+          <p class="text-xs text-slate-500">Define paragraph grouping and how the opening and closing sentences relate.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="paragraphGrouping" class="block text-sm font-medium text-slate-800 mb-1">Paragraph / Block Grouping (sentences per paragraph)</label>
+            <input type="number" id="paragraphGrouping" min="0" max="80" value="8" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <p class="text-xs text-slate-500 mt-1">Enter 0 for continuous unbroken text.</p>
+          </div>
+
+          <div>
+            <label for="openingClosingLock" class="block text-sm font-medium text-slate-800 mb-1">Opening / Closing Lock</label>
+            <select id="openingClosingLock" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="None">None</option>
+              <option value="Mirror exact words (first and last sentence share exact words)">Mirror exact words</option>
+              <option value="Mirror word count (first and last sentence have identical word count)">Mirror word count</option>
+              <option value="Reverse syntax (last sentence reverses grammatical order of first)">Reverse syntax</option>
+              <option value="Hand-off anchor word (first sentence introduces anchor, last sentence locks it)" selected>Hand-off anchor word</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Syntactic & Grammar Ratios -->
+      <section class="space-y-5">
+        <div class="border-b border-slate-200 pb-2">
+          <h2 class="text-base font-semibold text-slate-900">3. Syntactic &amp; Grammar Ratios</h2>
+          <p class="text-xs text-slate-500">Specify parts of speech, grammatical voice, clause limits, tense, and point of view.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="posEmphasis" class="block text-sm font-medium text-slate-800 mb-1">Part-of-Speech (POS) Emphasis</label>
+            <select id="posEmphasis" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="Balanced">Balanced</option>
+              <option value="High Verb / Action-heavy">High Verb / Action-heavy</option>
+              <option value="High Noun / Concrete-heavy">High Noun / Concrete-heavy</option>
+              <option value="Zero Adverbs">Zero Adverbs</option>
+              <option value="Zero Adjectives">Zero Adjectives</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="voiceRatio" class="block text-sm font-medium text-slate-800 mb-1">Active vs. Passive Voice Ratio</label>
+            <select id="voiceRatio" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="100% Active">100% Active</option>
+              <option value="80% Active / 20% Passive">80% Active / 20% Passive</option>
+              <option value="50/50 Split">50/50 Split</option>
+              <option value="100% Passive">100% Passive</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="maxClauses" class="block text-sm font-medium text-slate-800 mb-1">Max Clauses per Sentence (1–5)</label>
+            <input type="number" id="maxClauses" min="1" max="5" value="2" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+
+          <div>
+            <label for="tenseLock" class="block text-sm font-medium text-slate-800 mb-1">Grammatical Tense Lock</label>
+            <select id="tenseLock" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="Present">Present</option>
+              <option value="Past">Past</option>
+              <option value="Future">Future</option>
+              <option value="Unconstrained">Unconstrained</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="povRule" class="block text-sm font-medium text-slate-800 mb-1">Point of View / Pronoun Rule</label>
+            <select id="povRule" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="Third Person">Third Person</option>
+              <option value="First Person">First Person</option>
+              <option value="Second Person">Second Person</option>
+              <option value="Zero Pronouns Allowed">Zero Pronouns Allowed</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Lexical & Function-Word Controls -->
+      <section class="space-y-5">
+        <div class="border-b border-slate-200 pb-2">
+          <h2 class="text-base font-semibold text-slate-900">4. Lexical &amp; Function-Word Controls</h2>
+          <p class="text-xs text-slate-500">Regulate filler words, recurring anchor words, syllable bounds, and banned terms.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fillerCap" class="block text-sm font-medium text-slate-800 mb-1">Filler / Stop-Word Cap per Sentence</label>
+            <input type="number" id="fillerCap" min="0" max="20" value="3" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <p class="text-xs text-slate-500 mt-1">Max articles, prepositions, &amp; conjunctions per sentence.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-1">Syllable Floor &amp; Ceiling per Word</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <input type="number" id="syllableMin" min="1" max="8" value="1" aria-label="Minimum syllables per word" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+                <span class="block text-[11px] text-slate-500 mt-0.5">Min syllables</span>
+              </div>
+              <div>
+                <input type="number" id="syllableMax" min="1" max="12" value="4" aria-label="Maximum syllables per word" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+                <span class="block text-[11px] text-slate-500 mt-0.5">Max syllables</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="anchorWord" class="block text-sm font-medium text-slate-800 mb-1">Anchor Word <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input type="text" id="anchorWord" placeholder="e.g., wind, storm, stone" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+
+          <div>
+            <label for="anchorFrequency" class="block text-sm font-medium text-slate-800 mb-1">Required Anchor Frequency</label>
+            <input type="number" id="anchorFrequency" min="0" max="80" value="10" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <p class="text-xs text-slate-500 mt-1">Exact occurrences across the text (if anchor set).</p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="bannedWords" class="block text-sm font-medium text-slate-800 mb-1">Banned Words / Negative Constraints <span class="text-slate-400 font-normal">(comma-separated)</span></label>
+            <input type="text" id="bannedWords" placeholder="e.g., very, really, is, was, suddenly, dark" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: Punctuation & Rhythm Analysis -->
+      <section class="space-y-5">
+        <div class="border-b border-slate-200 pb-2">
+          <h2 class="text-base font-semibold text-slate-900">5. Punctuation &amp; Rhythm Analysis</h2>
+          <p class="text-xs text-slate-500">Select allowed punctuation marks, pause density, and sentence-to-sentence transitions.</p>
+        </div>
+
+        <div>
+          <span class="block text-sm font-medium text-slate-800 mb-2">Allowed Punctuation Inventory</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Periods (.)" checked class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Periods (.)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Commas (,)" checked class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Commas (,)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Semicolons (;)" class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Semicolons (;)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Colons (:)" class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Colons (:)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Em-dashes (—)" class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Em-dashes (—)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Question Marks (?)" class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Questions (?)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Exclamation Marks (!)" class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Exclamations (!)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-sm">
+              <input type="checkbox" name="punctuation" value="Parentheses (())" class="rounded text-blue-600 focus:ring-blue-600" />
+              <span>Parentheses (())</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="maxPauses" class="block text-sm font-medium text-slate-800 mb-1">Punctuation-to-Word Ratio / Max Pauses per Sentence</label>
+            <input type="number" id="maxPauses" min="0" max="15" value="2" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <p class="text-xs text-slate-500 mt-1">Maximum internal punctuation pauses per sentence.</p>
+          </div>
+
+          <div>
+            <label for="transitionRule" class="block text-sm font-medium text-slate-800 mb-1">Inter-Sentence Transition Rule</label>
+            <select id="transitionRule" class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              <option value="None">None</option>
+              <option value="Alliterative handoff (last letter of Sentence N matches first letter of Sentence N+1)">Alliterative handoff (last letter / first letter)</option>
+              <option value="Zero overlapping words between adjacent sentences">Zero overlapping words between adjacent sentences</option>
+              <option value="Shared root word between adjacent sentences">Shared root word</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit / Compile Action -->
+      <div class="pt-4 border-t border-slate-200">
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600">
+          Compile Specification
+        </button>
+      </div>
+    </form>
+
+    <!-- Compiled Specification Output Area -->
+    <section id="outputSection" class="hidden mt-10 pt-8 border-t border-slate-200 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Compiled Prompt Specification</h2>
+          <p class="text-xs text-slate-500">Ready to paste into an AI prompt or save to GitHub.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyToClipboard()" class="px-4 py-2 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors">
+            Copy to Clipboard
+          </button>
+          <button type="button" onclick="downloadTxt()" class="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors">
+            Download .txt
+          </button>
+        </div>
+      </div>
+
+      <textarea id="compiledOutput" rows="22" readonly class="w-full p-4 font-mono text-xs sm:text-sm bg-slate-50 text-slate-800 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+    </section>
+
+  </main>
+
+  <script>
+    // Show/hide custom synonym numeric input
+    function toggleCustomSynonym() {
+      const sel = document.getElementById('synonymTarget').value;
+      const wrap = document.getElementById('customSynonymWrap');
+      if (sel === 'custom') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // Show clean inline notification message (no alert())
+    function showStatus(message) {
+      const banner = document.getElementById('statusBanner');
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(window._statusTimer);
+      window._statusTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3500);
+    }
+
+    // Gather all factual inputs and compile structured plain-text specification
+    function compileSpecification() {
+      const subject = document.getElementById('subject').value.trim() || 'Open / Unspecified (Writer choice)';
+      const sentenceCap = parseInt(document.getElementById('sentenceCap').value, 10) || 80;
+      const pageLimit = parseInt(document.getElementById('pageLimit').value, 10) || 2;
+      const wordCeiling = parseInt(document.getElementById('wordCeiling').value, 10) || 800;
+      const sentenceMedianWords = parseFloat(document.getElementById('sentenceMedianWords').value) || 10;
+      const wordMedianChars = parseFloat(document.getElementById('wordMedianChars').value) || 5;
+      const syllableMedian = parseFloat(document.getElementById('syllableMedian').value) || 1.5;
+
+      const synonymSel = document.getElementById('synonymTarget').value;
+      const synonymTarget = synonymSel === 'custom'
+        ? `${document.getElementById('customSynonymVal').value || 90}% unique content words`
+        : synonymSel;
+
+      const paragraphGrouping = parseInt(document.getElementById('paragraphGrouping').value, 10);
+      const paragraphText = paragraphGrouping === 0
+        ? '0 (Continuous unbroken prose)'
+        : `${paragraphGrouping} sentences per paragraph (${Math.ceil(sentenceCap / paragraphGrouping)} total blocks)`;
+      const openingClosingLock = document.getElementById('openingClosingLock').value;
+
+      const posEmphasis = document.getElementById('posEmphasis').value;
+      const voiceRatio = document.getElementById('voiceRatio').value;
+      const maxClauses = parseInt(document.getElementById('maxClauses').value, 10) || 2;
+      const tenseLock = document.getElementById('tenseLock').value;
+      const povRule = document.getElementById('povRule').value;
+
+      const fillerCap = parseInt(document.getElementById('fillerCap').value, 10);
+      const anchorWord = document.getElementById('anchorWord').value.trim();
+      const anchorFreq = parseInt(document.getElementById('anchorFrequency').value, 10) || 0;
+      const anchorSpec = anchorWord
+        ? `"${anchorWord}" (Exact required frequency: ${anchorFreq} occurrences)`
+        : 'None specified';
+
+      const syllableMin = parseInt(document.getElementById('syllableMin').value, 10) || 1;
+      const syllableMax = parseInt(document.getElementById('syllableMax').value, 10) || 4;
+      const bannedWords = document.getElementById('bannedWords').value.trim() || 'None';
+
+      const checkedPunctuation = Array.from(document.querySelectorAll('input[name="punctuation"]:checked'))
+        .map(cb => cb.value);
+      const punctuationInventory = checkedPunctuation.length > 0
+        ? checkedPunctuation.join(', ')
+        : 'None (Unpunctuated prose)';
+      const maxPauses = parseInt(document.getElementById('maxPauses').value, 10);
+      const transitionRule = document.getElementById('transitionRule').value;
+
+      const calculatedMean = (wordCeiling / sentenceCap).toFixed(2);
+
+      const specText = [
+        'PROSE GENERATION SPECIFICATION',
+        '==================================================',
+        'Follow every quantitative, structural, syntactic, and lexical parameter below strictly.',
+        '',
+        '1. CORE VOLUME & MEDIANS',
+        `- Subject / Topic: ${subject}`,
+        `- Sentence Count Cap: ${sentenceCap} sentences maximum`,
+        `- Page Limit: ${pageLimit} page(s) maximum`,
+        `- Hard Word Ceiling: ${wordCeiling} words maximum (Calculated mean: ${calculatedMean} words/sentence)`,
+        `- Sentence Median per Word Count: ${sentenceMedianWords} words`,
+        `- Word Median per Character Length: ${wordMedianChars} letters`,
+        `- Syllable Median per Word: ${syllableMedian} syllables`,
+        `- Synonym Median / Lexical Variety Target: ${synonymTarget}`,
+        '',
+        '2. STRUCTURAL & BOUNDARY FACTS',
+        `- Paragraph / Block Grouping: ${paragraphText}`,
+        `- Opening / Closing Lock: ${openingClosingLock}`,
+        '',
+        '3. SYNTACTIC & GRAMMAR RATIOS',
+        `- Part-of-Speech (POS) Emphasis: ${posEmphasis}`,
+        `- Active vs. Passive Voice Ratio: ${voiceRatio}`,
+        `- Max Clauses per Sentence: ${maxClauses} clause(s)`,
+        `- Grammatical Tense Lock: ${tenseLock}`,
+        `- Point of View / Pronoun Rule: ${povRule}`,
+        '',
+        '4. LEXICAL & FUNCTION-WORD CONTROLS',
+        `- Filler / Stop-Word Cap per Sentence: Maximum ${fillerCap} articles/prepositions/conjunctions per sentence`,
+        `- Anchor Word & Frequency: ${anchorSpec}`,
+        `- Syllable Floor & Ceiling per Word: Minimum ${syllableMin} syllable(s), Maximum ${syllableMax} syllable(s)`,
+        `- Banned Words / Negative Constraints: ${bannedWords}`,
+        '',
+        '5. PUNCTUATION & RHYTHM ANALYSIS',
+        `- Allowed Punctuation Inventory: ${punctuationInventory}`,
+        `- Punctuation-to-Word Ratio / Max Pauses: Maximum ${maxPauses} punctuation pause(s) per sentence`,
+        `- Inter-Sentence Transition Rule: ${transitionRule}`,
+        '==================================================',
+        'OUTPUT INSTRUCTION: Write ONLY the finished prose adhering strictly to all parameters above. Do not include commentary, bullet lists, or word-count notes.'
+      ].join('\n');
+
+      const outputSection = document.getElementById('outputSection');
+      const outputTextarea = document.getElementById('compiledOutput');
+      outputTextarea.value = specText;
+      outputSection.classList.remove('hidden');
+      outputSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showStatus('Specification compiled successfully.');
+    }
+
+    // Copy compiled specification using document.execCommand('copy') for iframe compatibility
+    function copyToClipboard() {
+      const textarea = document.getElementById('compiledOutput');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showStatus('Copied specification to clipboard.');
+      } catch (err) {
+        showStatus('Unable to copy automatically. Please select the text and press Ctrl+C / Cmd+C.');
+      }
+    }
+
+    // Download compiled specification as a .txt file
+    function downloadTxt() {
+      const content = document.getElementById('compiledOutput').value;
+      if (!content) return;
+      const sentenceCap = document.getElementById('sentenceCap').value || '80';
+      const wordCeiling = document.getElementById('wordCeiling').value || '800';
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `prose-spec-${sentenceCap}s-${wordCeiling}w.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatus('Downloaded specification .txt file.');
+    }
+
+    // Reset all fields to initial defaults
+    function resetDefaults() {
+      document.getElementById('intakeForm').reset();
+      toggleCustomSynonym();
+      document.getElementById('outputSection').classList.add('hidden');
+      showStatus('Form reset to default values.');
+    }
+  </script>
+</body>
+</html>
