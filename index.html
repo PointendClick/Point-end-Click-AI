@@ -176,8 +176,8 @@
     .median-pair,
     .quick-options {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
     }
 
     .top-rules {
@@ -217,9 +217,10 @@
     }
 
     .quick-option .pill-btn {
-      padding: 4px 6px;
+      padding: 3px 5px;
       flex: 1 1 auto;
       min-width: 0;
+      font-size: 11px;
     }
 
     .median-field label {
@@ -739,28 +740,6 @@
         <input type="text" id="globalBanned" placeholder="e.g., very, suddenly, just" />
       </div>
 
-      <div class="field-row-equal">
-        <div class="field inline-field">
-          <label for="globalPos">POS / Style Constraint</label>
-          <select id="globalPos">
-            <option value="Unconstrained">Unconstrained</option>
-            <option value="Zero Adverbs (-ly & common)" selected>Zero Adverbs (-ly &amp; common)</option>
-            <option value="High Verb / Action-Heavy">High Verb / Action-Heavy</option>
-            <option value="High Noun / Concrete-Heavy">High Noun / Concrete-Heavy</option>
-            <option value="Zero Adjectives">Zero Adjectives</option>
-          </select>
-        </div>
-        <div class="field inline-field">
-          <label for="globalVoice">Voice Enforcement</label>
-          <select id="globalVoice">
-            <option value="100% Active Voice" selected>100% Active Voice</option>
-            <option value="80% Active / 20% Passive">80% Active / 20% Passive</option>
-            <option value="50/50 Split">50/50 Split</option>
-            <option value="100% Passive Voice">100% Passive Voice</option>
-          </select>
-        </div>
-      </div>
-
       <div class="field inline-field">
         <label for="globalPov">Point of View</label>
         <select id="globalPov">
@@ -774,7 +753,6 @@
       <div class="divider"></div>
 
       <div class="actions">
-        <button id="generateBtn" class="primary" type="button">Generate Essay</button>
         <button id="copySpecBtn" class="secondary" type="button">Copy Super-Prompt Spec</button>
         <button id="resetAllBtn" class="secondary" type="button">Reset Custom Overrides</button>
       </div>
@@ -794,10 +772,6 @@
       <div id="sentenceContainer"></div>
 
       <div class="output-grid">
-        <div class="panel output-box">
-          <label for="essayOutput">Generated Essay</label>
-          <textarea id="essayOutput" placeholder="Pick a Prompt Seed and click Generate Essay..."></textarea>
-        </div>
         <div class="panel output-box">
           <label for="compiledOutput">Compiled Super-Prompt Specification</label>
           <textarea id="compiledOutput" readonly></textarea>
@@ -884,8 +858,6 @@
       globalAnchor: document.getElementById("globalAnchor"),
       globalAnchorCount: document.getElementById("globalAnchorCount"),
       globalBanned: document.getElementById("globalBanned"),
-      globalPos: document.getElementById("globalPos"),
-      globalVoice: document.getElementById("globalVoice"),
       globalPov: document.getElementById("globalPov"),
       sentenceContainer: document.getElementById("sentenceContainer"),
       statWords: document.getElementById("statWords"),
@@ -894,8 +866,6 @@
       statClusters: document.getElementById("statClusters"),
       statCustom: document.getElementById("statCustom"),
       compiledOutput: document.getElementById("compiledOutput"),
-      essayOutput: document.getElementById("essayOutput"),
-      generateBtn: document.getElementById("generateBtn"),
       copySpecBtn: document.getElementById("copySpecBtn"),
       resetAllBtn: document.getElementById("resetAllBtn")
     };
@@ -1000,38 +970,6 @@
       bannedInput.addEventListener("input", (e) => onChange("bannedWords", e.target.value));
       bannedWrap.appendChild(bannedInput);
       drawer.appendChild(bannedWrap);
-
-      // POS / Style
-      const posWrap = document.createElement("div");
-      posWrap.className = "field";
-      posWrap.innerHTML = `<label>POS / Style Constraint</label>`;
-      const posSel = document.createElement("select");
-      POS_OPTIONS.forEach((optVal) => {
-        const opt = document.createElement("option");
-        opt.value = optVal;
-        opt.textContent = optVal;
-        if (effective.posConstraint === optVal) opt.selected = true;
-        posSel.appendChild(opt);
-      });
-      posSel.addEventListener("change", (e) => onChange("posConstraint", e.target.value));
-      posWrap.appendChild(posSel);
-      drawer.appendChild(posWrap);
-
-      // Voice Enforcement
-      const voiceWrap = document.createElement("div");
-      voiceWrap.className = "field";
-      voiceWrap.innerHTML = `<label>Voice Enforcement</label>`;
-      const voiceSel = document.createElement("select");
-      VOICE_OPTIONS.forEach((optVal) => {
-        const opt = document.createElement("option");
-        opt.value = optVal;
-        opt.textContent = optVal;
-        if (effective.voiceEnforcement === optVal) opt.selected = true;
-        voiceSel.appendChild(opt);
-      });
-      voiceSel.addEventListener("change", (e) => onChange("voiceEnforcement", e.target.value));
-      voiceWrap.appendChild(voiceSel);
-      drawer.appendChild(voiceWrap);
 
       // POV Filter
       const povWrap = document.createElement("div");
@@ -1349,8 +1287,6 @@
           const extras = [];
           if (sr.anchorWord.trim()) extras.push(`Themes="${sr.anchorWord.trim()}"`);
           if (sr.bannedWords.trim()) extras.push(`Banned=[${sr.bannedWords.trim()}]`);
-          extras.push(`POS=${sr.posConstraint}`);
-          extras.push(`Voice=${sr.voiceEnforcement}`);
           extras.push(`POV=${sr.povFilter}`);
           extras.push(`Tone=${sr.tone}`);
           extras.push(`Mood=${sr.mood}`);
@@ -1466,14 +1402,6 @@
       state.globalRules.bannedWords = e.target.value;
       compileSpec();
     });
-    el.globalPos.addEventListener("change", (e) => {
-      state.globalRules.posConstraint = e.target.value;
-      renderWorkspace();
-    });
-    el.globalVoice.addEventListener("change", (e) => {
-      state.globalRules.voiceEnforcement = e.target.value;
-      renderWorkspace();
-    });
     el.globalPov.addEventListener("change", (e) => {
       state.globalRules.povFilter = e.target.value;
       renderWorkspace();
@@ -1494,7 +1422,7 @@
       renderWorkspace();
     });
 
-    el.generateBtn.addEventListener("click", async () => {
+    if (el.generateBtn) el.generateBtn.addEventListener("click", async () => {
       const subject = state.seed.trim() || "Lighthouse";
       el.generateBtn.disabled = true;
       el.generateBtn.textContent = "Writing Essay...";
