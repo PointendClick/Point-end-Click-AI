@@ -180,11 +180,18 @@
       gap: 10px;
     }
 
+    .top-rules {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2fr;
+      gap: 14px;
+      align-items: center;
+    }
+
     .punctuation-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      min-width: 0;
     }
 
     .punctuation-row label {
@@ -193,11 +200,14 @@
 
     .quick-option {
       min-width: 0;
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
     }
 
     .quick-option label {
       display: block;
-      margin-bottom: 5px;
       white-space: nowrap;
     }
 
@@ -242,6 +252,14 @@
     .inline-field input,
     .inline-field select {
       min-width: 0;
+    }
+
+    .themes-field {
+      max-width: 720px;
+    }
+
+    .exact-count-hidden {
+      display: none !important;
     }
 
     .pill-btn {
@@ -617,7 +635,15 @@
       <span class="val" id="paragraphCountLabel" style="display: none;">4</span>
     </div>
 
-      <div class="median-pair">
+      <div class="field inline-field cluster-control">
+        <label for="clusterCount">Cluster Count <span class="val" id="clusterCountLabel" style="display:none">3</span></label>
+        <div class="slider-row">
+          <input type="range" id="clusterCount" min="1" max="16" value="3" />
+          <input type="number" id="clusterCountNum" min="1" max="16" value="3" />
+        </div>
+      </div>
+
+      <div class="top-rules">
         <div class="median-field">
           <label>Syllable Median</label>
           <div class="btn-group" id="globalSyllableBtns"></div>
@@ -626,6 +652,17 @@
         <div class="median-field">
           <label>Word Length Median</label>
           <div class="btn-group" id="globalLetterBtns"></div>
+        </div>
+
+        <div class="punctuation-row">
+          <label>Punctuation</label>
+          <div class="btn-group" id="punctuationButtons">
+            <button type="button" class="pill-btn active" data-punctuation="Periods">.</button>
+            <button type="button" class="pill-btn" data-punctuation="Commas">,</button>
+            <button type="button" class="pill-btn" data-punctuation="Semicolons">;</button>
+            <button type="button" class="pill-btn" data-punctuation="Colons">:</button>
+            <button type="button" class="pill-btn" data-punctuation="Dashes">—</button>
+          </div>
         </div>
       </div>
 
@@ -664,24 +701,12 @@
         </div>
       </div>
 
-      <div class="punctuation-row">
-        <label>Punctuation</label>
-        <div class="btn-group" id="punctuationButtons">
-          <button type="button" class="pill-btn active" data-punctuation="Periods">Periods</button>
-          <button type="button" class="pill-btn" data-punctuation="Commas">Commas</button>
-          <button type="button" class="pill-btn" data-punctuation="Semicolons">Semicolons</button>
-          <button type="button" class="pill-btn" data-punctuation="Colons">Colons</button>
-          <button type="button" class="pill-btn" data-punctuation="Dashes">Dashes</button>
-          <button type="button" class="pill-btn" data-punctuation="Optional">Optional</button>
-        </div>
-      </div>
-
       <div class="field-row">
-        <div class="field inline-field">
+        <div class="field inline-field themes-field">
           <label for="globalAnchor">Themes</label>
           <input type="text" id="globalAnchor" placeholder="e.g., lanterns, dogs, firetruck" />
         </div>
-        <div class="field inline-field">
+        <div class="field inline-field exact-count-hidden">
           <label for="globalAnchorCount">Exact Count</label>
           <select id="globalAnchorCount">
             <option value="1">1×</option>
@@ -731,17 +756,6 @@
       </div>
 
       <div class="divider"></div>
-
-      <div class="field inline-field">
-        <label for="clusterCount">
-          Cluster Count
-          <span class="val" id="clusterCountLabel">3</span>
-        </label>
-        <div class="slider-row">
-          <input type="range" id="clusterCount" min="1" max="16" value="3" />
-          <input type="number" id="clusterCountNum" min="1" max="16" value="3" />
-        </div>
-      </div>
 
       <div class="actions">
         <button id="generateBtn" class="primary" type="button">Generate Essay</button>
@@ -809,7 +823,7 @@
         posConstraint: "Zero Adverbs (-ly & common)",
         voiceEnforcement: "100% Active Voice",
         povFilter: "Third Person Objective (he/she/it/they)",
-        punctuation: "Periods"
+        punctuation: ["Periods"]
         ,tone: "Neutral",
         mood: "Balanced",
         complexity: "Standard",
@@ -1055,7 +1069,10 @@
       ["Periods", "Commas", "Semicolons", "Colons", "Dashes", "Optional"].forEach((value) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "pill-btn" + (effective.punctuation === value ? " active" : "");
+        const selectedPunctuation = Array.isArray(effective.punctuation)
+          ? effective.punctuation.includes(value)
+          : effective.punctuation === value;
+        button.className = "pill-btn" + (selectedPunctuation ? " active" : "");
         button.textContent = value;
         button.addEventListener("click", () => onChange("punctuation", value));
         punctuationButtons.appendChild(button);
@@ -1290,7 +1307,7 @@
         `Total Sentence Count: ${total}`,
         `Total Paragraph Count: ${effectiveParas}`,
         `Total Cluster Count: ${clusters}`,
-        `Punctuation: ${state.globalRules.punctuation}`,
+        `Punctuation: ${Array.isArray(state.globalRules.punctuation) ? state.globalRules.punctuation.join(", ") : state.globalRules.punctuation}`,
         `Writing Controls: ${Object.entries(state.quickOptions).map(([key, value]) => key + "=" + value).join(" | ")}`,
         ``
       ];
@@ -1301,7 +1318,7 @@
         const cRules = getEffectiveClusterRules(c);
         lines.push(`=== CLUSTER ${c + 1} (S ${sIdx + 1} – S ${sIdx + size}) ===`);
         if (cRules.anchorWord.trim()) {
-          lines.push(`Cluster Anchor Word: "${cRules.anchorWord.trim()}" (Exact Count: ${cRules.anchorCount}×)`);
+          lines.push(`Cluster Themes: "${cRules.anchorWord.trim()}"`);
         }
         if (cRules.bannedWords.trim()) {
           lines.push(`Cluster Banned Words: ${cRules.bannedWords.trim()}`);
@@ -1314,7 +1331,7 @@
           }
           const sr = getEffectiveSentenceRules(sIdx, c);
           const extras = [];
-          if (sr.anchorWord.trim()) extras.push(`Anchor="${sr.anchorWord.trim()}" (${sr.anchorCount}×)`);
+          if (sr.anchorWord.trim()) extras.push(`Themes="${sr.anchorWord.trim()}"`);
           if (sr.bannedWords.trim()) extras.push(`Banned=[${sr.bannedWords.trim()}]`);
           extras.push(`POS=${sr.posConstraint}`);
           extras.push(`Voice=${sr.voiceEnforcement}`);
@@ -1373,9 +1390,11 @@
     // Event bindings
     document.querySelectorAll("#punctuationButtons .pill-btn").forEach((button) => {
       button.addEventListener("click", () => {
-        document.querySelectorAll("#punctuationButtons .pill-btn").forEach((item) => item.classList.remove("active"));
-        button.classList.add("active");
-        state.globalRules.punctuation = button.dataset.punctuation;
+        button.classList.toggle("active");
+        const active = [...document.querySelectorAll("#punctuationButtons .pill-btn.active")];
+        if (!active.length) button.classList.add("active");
+        state.globalRules.punctuation = [...document.querySelectorAll("#punctuationButtons .pill-btn.active")]
+          .map((item) => item.dataset.punctuation);
         compileSpec();
       });
     });
