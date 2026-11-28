@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Point-end-Click AI</title>
+  <title>Point end Click AI</title>
   <style>
     :root {
       --bg: #f6f5f2;
@@ -458,54 +458,76 @@
           stroke-linejoin="round"
         />
       </svg>
-      <h1 class="brand-title">Point-end-Click AI</h1>
+      <h1 class="brand-title">Point end Click AI</h1>
     </div>
   </header>
 
   <div class="app">
     <aside class="panel controls">
-      <div class="field">
-        <label for="promptSeed">Prompt Seed (Pick a subject)</label>
-        <input
-          type="text"
-          id="promptSeed"
-          placeholder="e.g., Lighthouse, Storm, or Cat"
-          value=""
-        />
-      </div>
+      <div class="field" style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
+      <label for="promptSeed" style="margin-bottom: 0; white-space: nowrap;">Prompt</label>
+      <input
+        type="text"
+        id="promptSeed"
+        placeholder="e.g., Lighthouse, Storm, Cat"
+        value=""
+        style="flex: 1; width: auto;"
+      />
+    </div>
 
-      <div class="field">
-        <label for="wordCount">
-          Word Count
-          <span class="val" id="wordCountLabel">240</span>
-        </label>
-        <div class="slider-row">
-          <input type="range" id="wordCount" min="1" max="1200" value="240" />
-          <input type="number" id="wordCountNum" min="1" max="1200" value="240" />
-        </div>
-      </div>
+     <div class="field" style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
+      <input
+        type="range"
+        id="wordCount"
+        min="1"
+        max="1200"
+        value="240"
+        style="flex: 1; width: auto; margin: 0;"
+      />
+      <label for="wordCount" style="margin-bottom: 0; white-space: nowrap;">
+        Word Count
+      </label>
 
-      <div class="field">
-        <label for="sentenceCount">
-          Sentence Count
-          <span class="val" id="sentenceCountLabel">12</span>
-        </label>
-        <div class="slider-row">
-          <input type="range" id="sentenceCount" min="1" max="80" value="12" />
-          <input type="number" id="sentenceCountNum" min="1" max="80" value="12" />
-        </div>
-      </div>
+      <!-- Hidden so your JavaScript doesn't crash when updating them -->
+      <span class="val" id="wordCountLabel" style="display: none;">240</span>
+      <input type="number" id="wordCountNum" min="1" max="1200" value="240" style="display: none;" />
+    </div>
 
-      <div class="field">
-        <label for="paragraphCount">
-          Paragraph Count
-          <span class="val" id="paragraphCountLabel">4</span>
-        </label>
-        <div class="slider-row">
-          <input type="range" id="paragraphCount" min="1" max="6" value="4" />
-          <input type="number" id="paragraphCountNum" min="1" max="6" value="4" />
-        </div>
-      </div>
+      <div class="field" style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
+      <input
+        type="range"
+        id="sentenceCount"
+        min="1"
+        max="80"
+        value="12"
+        style="flex: 1; width: auto; margin: 0;"
+      />
+      <label for="sentenceCount" style="margin-bottom: 0; white-space: nowrap;">
+        Sentence Count
+      </label>
+
+      <!-- Hidden to keep JS working without errors -->
+      <span class="val" id="sentenceCountLabel" style="display: none;">12</span>
+      <input type="number" id="sentenceCountNum" min="1" max="80" value="12" style="display: none;" />
+    </div>
+
+    <div class="field" style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
+      <input
+        type="range"
+        id="paragraphCount"
+        min="1"
+        max="6"
+        value="4"
+        style="flex: 1; width: auto; margin: 0;"
+      />
+      <label for="paragraphCount" style="margin-bottom: 0; white-space: nowrap;">
+        Paragraph Count
+      </label>
+
+      <!-- Hidden to keep JS working without errors -->
+      <span class="val" id="paragraphCountLabel" style="display: none;">4</span>
+      <input type="number" id="paragraphCountNum" min="1" max="6" value="4" style="display: none;" />
+    </div>
 
       <div class="divider"></div>
 
