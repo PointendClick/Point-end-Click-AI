@@ -635,13 +635,29 @@
       <span class="val" id="paragraphCountLabel" style="display: none;">4</span>
     </div>
 
-      <div class="field inline-field cluster-control">
-        <label for="clusterCount">Cluster Count <span class="val" id="clusterCountLabel" style="display:none">3</span></label>
-        <div class="slider-row">
-          <input type="range" id="clusterCount" min="1" max="16" value="3" />
-          <input type="number" id="clusterCountNum" min="1" max="16" value="3" />
-        </div>
-      </div>
+    <div class="field" style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
+      <label for="clusterCount" style="margin-bottom: 0; white-space: nowrap; min-width: 115px;">
+        Cluster Count
+      </label>
+      <input
+        type="range"
+        id="clusterCount"
+        min="1"
+        max="16"
+        value="3"
+        style="flex: 1; width: auto; margin: 0;"
+      />
+      <input
+        type="number"
+        id="clusterCountNum"
+        min="1"
+        max="16"
+        value="3"
+        style="width: 65px; text-align: center;"
+      />
+      <!-- Hidden redundant blue readout so JS doesn't break -->
+      <span class="val" id="clusterCountLabel" style="display: none;">3</span>
+    </div>
 
       <div class="top-rules">
         <div class="median-field">
