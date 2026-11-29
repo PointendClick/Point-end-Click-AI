@@ -12,8 +12,8 @@
       --border: #dcd8d0;
       --text: #1c1b19;
       --muted: #6b675f;
-      --accent: #1f4e5f;
-      --accent-hover: #163a47;
+      --accent: #addde8;
+      --accent-hover: #8ccbd8;
       --accent-soft: #eef4f6;
       --warn: #b44332;
       --ok: #2c6e49;
@@ -70,7 +70,7 @@
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 6px;
       width: 100%;
       margin-bottom: 20px;
     }
@@ -137,6 +137,19 @@
       width: 72px;
     }
 
+    .all-options .compact-menu,
+    .all-options .quick-option select {
+      width: auto;
+      min-width: 0;
+      max-width: 190px;
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+
+    .all-options .compact-select select {
+      width: 150px;
+    }
+
     input[type="text"]:focus,
     select:focus,
     textarea:focus {
@@ -154,7 +167,48 @@
     input[type="range"] {
       flex: 1;
       min-width: 0;
-      accent-color: var(--accent);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #addde8;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -6px;
+      border: 0;
+      border-radius: 50%;
+      background: #00e064;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #addde8;
+    }
+
+    input[type="range"]::-moz-range-progress {
+      height: 6px;
+      border-radius: 999px;
+      background: #addde8;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 50%;
+      background: #00e064;
       cursor: pointer;
     }
 
@@ -182,25 +236,31 @@
     }
 
     .median-field {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
+      gap: 3px;
+      flex: 0 0 auto;
+      min-width: max-content;
     }
 
     .median-pair,
     .quick-options {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      display: contents;
     }
 
     .top-rules {
-      display: grid;
-      grid-template-columns: 1.2fr 1.2fr 1.2fr;
-      gap: 14px;
+      display: contents;
+    }
+
+    .all-options {
+      display: flex;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      width: 100%;
+      white-space: nowrap;
+      overflow: visible;
+      font-size: 11px;
     }
 
     .top-inputs,
@@ -219,7 +279,7 @@
     }
 
     .compact-select select {
-      width: 100%;
+      width: 150px;
     }
 
     .punctuation-row {
@@ -235,15 +295,21 @@
 
     .quick-option {
       min-width: 0;
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 3px;
+      flex: 0 0 auto;
     }
 
     .quick-option label {
       display: block;
       white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .median-field label,
+    .punctuation-row label {
+      font-size: 11px;
     }
 
     .quick-option .btn-group {
@@ -328,6 +394,7 @@
       gap: 8px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
+      display: none;
     }
 
     button.primary {
@@ -544,6 +611,16 @@
       font-size: 11px;
     }
 
+    .sentence-punctuation .btn-group {
+      gap: 2px;
+      flex-wrap: nowrap;
+    }
+
+    .sentence-punctuation .pill-btn {
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
     .median-picker {
       display: flex;
       align-items: center;
@@ -558,8 +635,8 @@
 
     .output-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
 
     @media (max-width: 900px) {
@@ -732,24 +809,29 @@
     </div>
       </div>
 
+      <div class="all-options">
       <div class="top-rules">
         <div class="quick-option compact-select">
-          <label for="globalPov">Point of View</label>
+          <label for="globalPov">POV</label>
           <select id="globalPov">
-            <option value="Third Person Objective (he/she/it/they)" selected>Third Person Objective (he/she/it/they)</option>
-            <option value="First Person (I/we)">First Person (I/we)</option>
-            <option value="Second Person (you)">Second Person (you)</option>
-            <option value="Zero Pronouns Allowed">Zero Pronouns Allowed</option>
+            <option value="Third Person Objective (he/she/it/they)" selected>3rd Person (he/she/it/they)</option>
+            <option value="First Person (I/we)">1st Person (I/we)</option>
+            <option value="Second Person (you)">2nd Person (you)</option>
+            <option value="Zero Pronouns Allowed">None</option>
           </select>
         </div>
         <div class="median-field">
           <label>Syllable Median</label>
-          <div class="btn-group" id="globalSyllableBtns"></div>
+          <select id="globalSyllableBtns" class="compact-menu">
+            <option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option>
+          </select>
         </div>
 
         <div class="median-field">
           <label>Word Length Median</label>
-          <div class="btn-group" id="globalLetterBtns"></div>
+          <select id="globalLetterBtns" class="compact-menu">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+          </select>
         </div>
 
       </div>
@@ -789,6 +871,8 @@
         </div>
       </div>
 
+      </div>
+
       <div class="punctuation-row">
         <label>Punctuation</label>
         <div class="btn-group" id="punctuationButtons">
@@ -798,15 +882,12 @@
           <button type="button" class="pill-btn" data-punctuation="Colons">:</button>
           <button type="button" class="pill-btn" data-punctuation="Dashes">—</button>
           <button type="button" class="pill-btn" data-punctuation="Exclamation">!</button>
+          <button type="button" class="pill-btn" data-punctuation="Question">?</button>
         </div>
       </div>
 
       <div class="divider"></div>
 
-      <div class="actions">
-        <button id="copySpecBtn" class="secondary" type="button">Copy Super-Prompt Spec</button>
-        <button id="resetAllBtn" class="secondary" type="button">Reset Custom Overrides</button>
-      </div>
     </aside>
 
     <main class="workspace">
@@ -825,7 +906,7 @@
 
       <div class="output-grid">
         <div class="panel output-box">
-          <label for="compiledOutput">Compiled Super-Prompt Specification</label>
+          <label for="compiledOutput">Prompt Specification</label>
           <textarea id="compiledOutput" readonly></textarea>
         </div>
       </div>
@@ -859,7 +940,6 @@
       return {
         syllableMedian: 3,
         letterMedian: 5,
-        fillerWords: "Allow: if, so, and, be, it",
         anchorWord: "",
         anchorCount: 2,
         bannedWords: "",
@@ -952,15 +1032,15 @@
 
     function renderGlobalButtons() {
       const makeMenu = (container, values, selected, onChange) => {
-        container.innerHTML = "";
-        const select = document.createElement("select");
+        const select = container.tagName === "SELECT" ? container : document.createElement("select");
+        select.innerHTML = "";
         select.className = "compact-menu";
         values.forEach((value) => {
           const option = new Option(value, value, false, String(selected) === String(value));
           select.appendChild(option);
         });
         select.addEventListener("change", (event) => onChange(Number(event.target.value)));
-        container.appendChild(select);
+        if (container.tagName !== "SELECT") container.appendChild(select);
       };
 
       makeMenu(el.globalSyllableBtns, [3, 4, 5, 6, 7], state.globalRules.syllableMedian, (value) => {
@@ -1228,10 +1308,33 @@
 
           addSentenceMenu("Syl", [3, 4, 5, 6, 7], sRules.syllableMedian, "syllableMedian");
           addSentenceMenu("Letters", [1, 2, 3, 4, 5, 6, 7, 8, 9], sRules.letterMedian, "letterMedian");
-          addSentenceMenu("Punctuation", ["Periods", "Commas", "Semicolons", "Colons", "Dashes", "Exclamation"], Array.isArray(sRules.punctuation) ? sRules.punctuation[0] : sRules.punctuation, "punctuation");
           addSentenceMenu("Tone", ["Neutral", "Serious", "Humorous"], sRules.tone, "tone");
           addSentenceMenu("Imagery", ["Realistic", "Poetic", "Cinematic"], sRules.imagery, "imagery");
-          addSentenceMenu("Filler Words", ["Allow: if, so, and, be, it", "Limit", "Avoid"], sRules.fillerWords, "fillerWords");
+
+          const sentencePunctuation = document.createElement("label");
+          sentencePunctuation.className = "sentence-menu sentence-punctuation";
+          sentencePunctuation.textContent = "Punctuation";
+          const punctuationGroup = document.createElement("span");
+          punctuationGroup.className = "btn-group";
+          const punctuationNames = ["Periods", "Commas", "Semicolons", "Colons", "Dashes", "Exclamation", "Question"];
+          const selectedPunctuation = Array.isArray(sRules.punctuation) ? sRules.punctuation : [sRules.punctuation];
+          punctuationNames.forEach((name) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "pill-btn" + (selectedPunctuation.includes(name) ? " active" : "");
+            button.textContent = ({ Periods: ".", Commas: ",", Semicolons: ";", Colons: ":", Dashes: "—", Exclamation: "!", Question: "?" })[name];
+            button.addEventListener("click", () => {
+              const current = Array.isArray(state.sentenceOverrides[currentIdx].punctuation)
+                ? state.sentenceOverrides[currentIdx].punctuation
+                : [...selectedPunctuation];
+              const next = current.includes(name) ? current.filter((item) => item !== name) : [...current, name];
+              state.sentenceOverrides[currentIdx].punctuation = next.length ? next : [name];
+              renderWorkspace();
+            });
+            punctuationGroup.appendChild(button);
+          });
+          sentencePunctuation.appendChild(punctuationGroup);
+          controls.appendChild(sentencePunctuation);
 
           // Edit Rules Drawer Toggle
           const editBtn = document.createElement("button");
@@ -1335,7 +1438,6 @@
           extras.push(`Sensory=${sr.sensory}`);
           extras.push(`Dialogue=${sr.dialogue}`);
           extras.push(`Imagery=${sr.imagery}`);
-          extras.push(`FillerWords=${sr.fillerWords}`);
           extras.push(`Punctuation=${sr.punctuation}`);
 
           lines.push(
@@ -1450,16 +1552,16 @@
       renderWorkspace();
     });
 
-    el.copySpecBtn.addEventListener("click", () => {
+    if (el.copySpecBtn) el.copySpecBtn.addEventListener("click", () => {
       el.compiledOutput.select();
       document.execCommand("copy");
       el.copySpecBtn.textContent = "Copied";
       setTimeout(() => {
-        el.copySpecBtn.textContent = "Copy Super-Prompt Spec";
+        el.copySpecBtn.textContent = "Copy Prompt Specification";
       }, 1200);
     });
 
-    el.resetAllBtn.addEventListener("click", () => {
+    if (el.resetAllBtn) el.resetAllBtn.addEventListener("click", () => {
       state.clusterOverrides = Array.from({ length: 16 }, () => ({}));
       state.sentenceOverrides = Array.from({ length: 80 }, () => ({}));
       renderWorkspace();
