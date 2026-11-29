@@ -121,6 +121,22 @@
       background: #fcfcfb;
     }
 
+    .compact-menu,
+    .top-rules select,
+    .quick-option select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: none;
+      width: 100%;
+      min-width: 0;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+
+    .median-field .compact-menu {
+      width: 72px;
+    }
+
     input[type="text"]:focus,
     select:focus,
     textarea:focus {
@@ -182,9 +198,28 @@
 
     .top-rules {
       display: grid;
-      grid-template-columns: 1fr 1fr 2fr;
+      grid-template-columns: 1.2fr 1.2fr 1.2fr;
       gap: 14px;
       align-items: center;
+    }
+
+    .top-inputs,
+    .count-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+    }
+
+    .top-inputs {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .compact-select {
+      min-width: 0;
+    }
+
+    .compact-select select {
+      width: 100%;
     }
 
     .punctuation-row {
@@ -336,8 +371,15 @@
       gap: 16px;
     }
 
+    .workspace-heading {
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 4px 2px;
+    }
+
     .status-bar {
-      display: flex;
+      display: none;
       flex-wrap: wrap;
       gap: 14px;
       justify-content: space-between;
@@ -467,7 +509,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 92px;
+      min-width: 34px;
+      flex: 0 0 auto;
     }
 
     .s-tag {
@@ -481,7 +524,24 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sentence-menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .sentence-menu .compact-menu {
+      width: auto;
+      padding: 3px 5px;
+      font-size: 11px;
     }
 
     .median-picker {
@@ -527,9 +587,9 @@
   <header class="top-header">
     <div class="top-header-inner">
       <svg width="42" height="42" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Point-end-Click AI Logo" style="flex-shrink: 0;">
-        <!-- Light sky-blue circular background -->
+        <!-- Original blue circular background -->
         <circle cx="50" cy="50" r="48" fill="#addde8" />
-        <!-- Bright green P with thick dark charcoal/black outline and chamfered bottom stem -->
+        <!-- Original green P with thick dark charcoal outline and chamfered bottom stem -->
         <path
           d="M 25 14 L 56 14 C 73 14 82 24 82 37 C 82 50 73 60 56 60 L 42 60 L 42 74 L 25 87 Z M 42 29 L 42 45 L 55 45 C 62 45 65 42 65 37 C 65 32 62 29 55 29 Z"
           fill="#00e064"
@@ -553,6 +613,7 @@
 
   <div class="app">
     <aside class="panel controls">
+      <div class="top-inputs">
       <div class="field" style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
       <label for="promptSeed" style="margin-bottom: 0; white-space: nowrap;">Prompt</label>
       <input
@@ -563,7 +624,17 @@
         style="flex: 1; width: auto;"
       />
     </div>
+      <div class="field inline-field themes-field">
+        <label for="globalAnchor">Themes</label>
+        <input type="text" id="globalAnchor" placeholder="e.g., lanterns, dogs, firetruck" />
+      </div>
+      <div class="field inline-field">
+        <label for="globalBanned">Words not included</label>
+        <input type="text" id="globalBanned" placeholder="e.g., very, suddenly, just" />
+      </div>
+      </div>
 
+      <div class="count-grid">
     <div class="field" style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
       <label for="wordCount" style="margin-bottom: 0; white-space: nowrap; min-width: 115px;">
         Word Count
@@ -659,8 +730,18 @@
       <!-- Hidden redundant blue readout so JS doesn't break -->
       <span class="val" id="clusterCountLabel" style="display: none;">3</span>
     </div>
+      </div>
 
       <div class="top-rules">
+        <div class="quick-option compact-select">
+          <label for="globalPov">Point of View</label>
+          <select id="globalPov">
+            <option value="Third Person Objective (he/she/it/they)" selected>Third Person Objective (he/she/it/they)</option>
+            <option value="First Person (I/we)">First Person (I/we)</option>
+            <option value="Second Person (you)">Second Person (you)</option>
+            <option value="Zero Pronouns Allowed">Zero Pronouns Allowed</option>
+          </select>
+        </div>
         <div class="median-field">
           <label>Syllable Median</label>
           <div class="btn-group" id="globalSyllableBtns"></div>
@@ -671,16 +752,6 @@
           <div class="btn-group" id="globalLetterBtns"></div>
         </div>
 
-        <div class="punctuation-row">
-          <label>Punctuation</label>
-          <div class="btn-group" id="punctuationButtons">
-            <button type="button" class="pill-btn active" data-punctuation="Periods">.</button>
-            <button type="button" class="pill-btn" data-punctuation="Commas">,</button>
-            <button type="button" class="pill-btn" data-punctuation="Semicolons">;</button>
-            <button type="button" class="pill-btn" data-punctuation="Colons">:</button>
-            <button type="button" class="pill-btn" data-punctuation="Dashes">—</button>
-          </div>
-        </div>
       </div>
 
       <div class="quick-options" id="quickOptions">
@@ -694,7 +765,7 @@
         </div>
         <div class="quick-option" data-option="complexity">
           <label>Writing Level</label>
-          <div class="btn-group"><button class="pill-btn active">Standard</button><button class="pill-btn">Simple</button><button class="pill-btn">Advanced</button></div>
+          <div class="btn-group"><button class="pill-btn active">Standard</button><button class="pill-btn">Simple</button><button class="pill-btn">Advanced</button><button class="pill-btn">APA</button></div>
         </div>
         <div class="quick-option" data-option="pacing">
           <label>Pacing</label>
@@ -718,36 +789,16 @@
         </div>
       </div>
 
-      <div class="field-row">
-        <div class="field inline-field themes-field">
-          <label for="globalAnchor">Themes</label>
-          <input type="text" id="globalAnchor" placeholder="e.g., lanterns, dogs, firetruck" />
+      <div class="punctuation-row">
+        <label>Punctuation</label>
+        <div class="btn-group" id="punctuationButtons">
+          <button type="button" class="pill-btn active" data-punctuation="Periods">.</button>
+          <button type="button" class="pill-btn" data-punctuation="Commas">,</button>
+          <button type="button" class="pill-btn" data-punctuation="Semicolons">;</button>
+          <button type="button" class="pill-btn" data-punctuation="Colons">:</button>
+          <button type="button" class="pill-btn" data-punctuation="Dashes">—</button>
+          <button type="button" class="pill-btn" data-punctuation="Exclamation">!</button>
         </div>
-        <div class="field inline-field exact-count-hidden">
-          <label for="globalAnchorCount">Exact Count</label>
-          <select id="globalAnchorCount">
-            <option value="1">1×</option>
-            <option value="2" selected>2×</option>
-            <option value="3">3×</option>
-            <option value="4">4×</option>
-            <option value="5">5×</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field inline-field">
-        <label for="globalBanned">Words not included</label>
-        <input type="text" id="globalBanned" placeholder="e.g., very, suddenly, just" />
-      </div>
-
-      <div class="field inline-field">
-        <label for="globalPov">Point of View</label>
-        <select id="globalPov">
-          <option value="Third Person Objective (he/she/it/they)" selected>Third Person Objective (he/she/it/they)</option>
-          <option value="First Person (I/we)">First Person (I/we)</option>
-          <option value="Second Person (you)">Second Person (you)</option>
-          <option value="Zero Pronouns Allowed">Zero Pronouns Allowed</option>
-        </select>
       </div>
 
       <div class="divider"></div>
@@ -759,6 +810,7 @@
     </aside>
 
     <main class="workspace">
+      <div class="workspace-heading">Sentence &amp; Cluster Evaluation</div>
       <div class="panel status-bar">
         <div class="status-metrics">
           <div class="metric">Target Words: <strong id="statWords">240</strong></div>
@@ -805,8 +857,9 @@
 
     function makeDefaultRules() {
       return {
-        syllableMedian: 2,
+        syllableMedian: 3,
         letterMedian: 5,
+        fillerWords: "Allow: if, so, and, be, it",
         anchorWord: "",
         anchorCount: 2,
         bannedWords: "",
@@ -898,33 +951,26 @@
     }
 
     function renderGlobalButtons() {
-      el.globalSyllableBtns.innerHTML = "";
-      for (let v = 1; v <= 7; v++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pill-btn" + (state.globalRules.syllableMedian === v ? " active" : "");
-        btn.textContent = v;
-        btn.addEventListener("click", () => {
-          state.globalRules.syllableMedian = v;
-          renderGlobalButtons();
-          renderWorkspace();
+      const makeMenu = (container, values, selected, onChange) => {
+        container.innerHTML = "";
+        const select = document.createElement("select");
+        select.className = "compact-menu";
+        values.forEach((value) => {
+          const option = new Option(value, value, false, String(selected) === String(value));
+          select.appendChild(option);
         });
-        el.globalSyllableBtns.appendChild(btn);
-      }
+        select.addEventListener("change", (event) => onChange(Number(event.target.value)));
+        container.appendChild(select);
+      };
 
-      el.globalLetterBtns.innerHTML = "";
-      for (let v = 3; v <= 9; v++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pill-btn" + (state.globalRules.letterMedian === v ? " active" : "");
-        btn.textContent = v;
-        btn.addEventListener("click", () => {
-          state.globalRules.letterMedian = v;
-          renderGlobalButtons();
-          renderWorkspace();
-        });
-        el.globalLetterBtns.appendChild(btn);
-      }
+      makeMenu(el.globalSyllableBtns, [3, 4, 5, 6, 7], state.globalRules.syllableMedian, (value) => {
+        state.globalRules.syllableMedian = value;
+        renderWorkspace();
+      });
+      makeMenu(el.globalLetterBtns, [1, 2, 3, 4, 5, 6, 7, 8, 9], state.globalRules.letterMedian, (value) => {
+        state.globalRules.letterMedian = value;
+        renderWorkspace();
+      });
     }
 
     function buildRuleDrawer(effective, onChange) {
@@ -1160,39 +1206,32 @@
           const controls = document.createElement("div");
           controls.className = "s-controls";
 
-          // Syllable Median 1-7 buttons
-          const sylPicker = document.createElement("div");
-          sylPicker.className = "median-picker";
-          sylPicker.innerHTML = `<span class="median-label">Syllables:</span>`;
-          for (let sv = 1; sv <= 7; sv++) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "pill-btn" + (sRules.syllableMedian === sv ? " active" : "");
-            b.textContent = sv;
-            b.addEventListener("click", () => {
-              state.sentenceOverrides[currentIdx].syllableMedian = sv;
+          const addSentenceMenu = (label, values, current, field) => {
+            const wrap = document.createElement("label");
+            wrap.className = "sentence-menu";
+            wrap.textContent = label;
+            const select = document.createElement("select");
+            select.className = "compact-menu";
+            values.forEach((value) => {
+              select.appendChild(new Option(value, value, false, String(current) === String(value)));
+            });
+            select.addEventListener("change", (event) => {
+              state.sentenceOverrides[currentIdx][field] = event.target.value;
+              if (field === "syllableMedian" || field === "letterMedian") {
+                state.sentenceOverrides[currentIdx][field] = Number(event.target.value);
+              }
               renderWorkspace();
             });
-            sylPicker.appendChild(b);
-          }
-          controls.appendChild(sylPicker);
+            wrap.appendChild(select);
+            controls.appendChild(wrap);
+          };
 
-          // Letter Length Median 3-9 buttons
-          const letPicker = document.createElement("div");
-          letPicker.className = "median-picker";
-          letPicker.innerHTML = `<span class="median-label">Letters:</span>`;
-          for (let lv = 3; lv <= 9; lv++) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "pill-btn" + (sRules.letterMedian === lv ? " active" : "");
-            b.textContent = lv;
-            b.addEventListener("click", () => {
-              state.sentenceOverrides[currentIdx].letterMedian = lv;
-              renderWorkspace();
-            });
-            letPicker.appendChild(b);
-          }
-          controls.appendChild(letPicker);
+          addSentenceMenu("Syl", [3, 4, 5, 6, 7], sRules.syllableMedian, "syllableMedian");
+          addSentenceMenu("Letters", [1, 2, 3, 4, 5, 6, 7, 8, 9], sRules.letterMedian, "letterMedian");
+          addSentenceMenu("Punctuation", ["Periods", "Commas", "Semicolons", "Colons", "Dashes", "Exclamation"], Array.isArray(sRules.punctuation) ? sRules.punctuation[0] : sRules.punctuation, "punctuation");
+          addSentenceMenu("Tone", ["Neutral", "Serious", "Humorous"], sRules.tone, "tone");
+          addSentenceMenu("Imagery", ["Realistic", "Poetic", "Cinematic"], sRules.imagery, "imagery");
+          addSentenceMenu("Filler Words", ["Allow: if, so, and, be, it", "Limit", "Avoid"], sRules.fillerWords, "fillerWords");
 
           // Edit Rules Drawer Toggle
           const editBtn = document.createElement("button");
@@ -1296,6 +1335,7 @@
           extras.push(`Sensory=${sr.sensory}`);
           extras.push(`Dialogue=${sr.dialogue}`);
           extras.push(`Imagery=${sr.imagery}`);
+          extras.push(`FillerWords=${sr.fillerWords}`);
           extras.push(`Punctuation=${sr.punctuation}`);
 
           lines.push(
@@ -1353,17 +1393,20 @@
 
     document.querySelectorAll(".quick-option").forEach((group) => {
       const key = group.dataset.option;
-      const buttons = group.querySelectorAll(".pill-btn");
+      if (!key) return;
+      const buttons = [...group.querySelectorAll(".pill-btn")];
       const active = group.querySelector(".pill-btn.active");
-      state.quickOptions[key] = active ? active.textContent : buttons[0].textContent;
-      buttons.forEach((button) => {
-        button.type = "button";
-        button.addEventListener("click", () => {
-          buttons.forEach((item) => item.classList.remove("active"));
-          button.classList.add("active");
-          state.quickOptions[key] = button.textContent;
-          compileSpec();
-        });
+      const values = buttons.map((button) => button.textContent);
+      const select = document.createElement("select");
+      select.className = "compact-menu";
+      values.forEach((value) => {
+        select.appendChild(new Option(value, value, false, active && active.textContent === value));
+      });
+      group.querySelector(".btn-group").replaceWith(select);
+      state.quickOptions[key] = active ? active.textContent : values[0];
+      select.addEventListener("change", (event) => {
+        state.quickOptions[key] = event.target.value;
+        compileSpec();
       });
     });
 
