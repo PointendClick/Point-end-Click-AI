@@ -435,14 +435,11 @@
     .workspace {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 0;
     }
 
     .workspace-heading {
-      color: var(--accent);
-      font-size: 16px;
-      font-weight: 700;
-      padding: 4px 2px;
+      display: none;
     }
 
     .status-bar {
@@ -468,11 +465,27 @@
     .cluster-block {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+      border-radius: 0;
+      padding: 6px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0;
+      margin: 0;
+    }
+
+    #sentenceContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .cluster-block:first-child {
+      border-radius: 10px 10px 0 0;
+    }
+
+    .cluster-block:last-child {
+      border-radius: 0 0 10px 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .cluster-header {
@@ -490,10 +503,41 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--accent);
+      color: #00e064;
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .cluster-line-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      margin-left: auto;
+    }
+
+    .cluster-control-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+
+    .cluster-menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .cluster-menu .compact-menu {
+      width: auto;
+      max-width: 120px;
+      padding: 3px 5px;
+      font-size: 11px;
     }
 
     .badge {
@@ -562,6 +606,11 @@
     .sentence-card.is-custom {
       border-color: #d6b89c;
       background: #fffcf9;
+    }
+
+    .sentence-card,
+    .para-divider {
+      display: none;
     }
 
     .sentence-top {
@@ -637,6 +686,18 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
+    }
+
+    .share-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .share-row select {
+      width: auto;
+      min-width: 120px;
     }
 
     @media (max-width: 900px) {
@@ -810,6 +871,18 @@
       </div>
 
       <div class="all-options">
+      <div class="punctuation-row">
+        <label>Punctuation</label>
+        <div class="btn-group" id="punctuationButtons">
+          <button type="button" class="pill-btn active" data-punctuation="Periods">.</button>
+          <button type="button" class="pill-btn" data-punctuation="Commas">,</button>
+          <button type="button" class="pill-btn" data-punctuation="Semicolons">;</button>
+          <button type="button" class="pill-btn" data-punctuation="Colons">:</button>
+          <button type="button" class="pill-btn" data-punctuation="Dashes">—</button>
+          <button type="button" class="pill-btn" data-punctuation="Exclamation">!</button>
+          <button type="button" class="pill-btn" data-punctuation="Question">?</button>
+        </div>
+      </div>
       <div class="top-rules">
         <div class="quick-option compact-select">
           <label for="globalPov">POV</label>
@@ -873,19 +946,6 @@
 
       </div>
 
-      <div class="punctuation-row">
-        <label>Punctuation</label>
-        <div class="btn-group" id="punctuationButtons">
-          <button type="button" class="pill-btn active" data-punctuation="Periods">.</button>
-          <button type="button" class="pill-btn" data-punctuation="Commas">,</button>
-          <button type="button" class="pill-btn" data-punctuation="Semicolons">;</button>
-          <button type="button" class="pill-btn" data-punctuation="Colons">:</button>
-          <button type="button" class="pill-btn" data-punctuation="Dashes">—</button>
-          <button type="button" class="pill-btn" data-punctuation="Exclamation">!</button>
-          <button type="button" class="pill-btn" data-punctuation="Question">?</button>
-        </div>
-      </div>
-
       <div class="divider"></div>
 
     </aside>
@@ -904,11 +964,14 @@
 
       <div id="sentenceContainer"></div>
 
-      <div class="output-grid">
-        <div class="panel output-box">
-          <label for="compiledOutput">Prompt Specification</label>
-          <textarea id="compiledOutput" readonly></textarea>
-        </div>
+      <textarea id="compiledOutput" readonly style="display:none;"></textarea>
+      <div class="share-row">
+        <select id="shareTarget" aria-label="Choose AI service">
+          <option value="chatgpt">ChatGPT</option>
+          <option value="gemini">Gemini</option>
+          <option value="claude">Claude</option>
+        </select>
+        <button id="shareBtn" class="primary" type="button">Share</button>
       </div>
     </main>
   </div>
@@ -999,6 +1062,8 @@
       statClusters: document.getElementById("statClusters"),
       statCustom: document.getElementById("statCustom"),
       compiledOutput: document.getElementById("compiledOutput"),
+      shareTarget: document.getElementById("shareTarget"),
+      shareBtn: document.getElementById("shareBtn"),
       copySpecBtn: document.getElementById("copySpecBtn"),
       resetAllBtn: document.getElementById("resetAllBtn")
     };
@@ -1212,34 +1277,44 @@
           titleSide.appendChild(b);
         }
 
-        const btnSide = document.createElement("div");
-        btnSide.style.display = "flex";
-        btnSide.style.gap = "6px";
-
-        const toggleClusterBtn = document.createElement("button");
-        toggleClusterBtn.type = "button";
-        toggleClusterBtn.className = "mini-btn";
-        toggleClusterBtn.textContent = state.clusterOpen[c] ? "Hide Cluster Rules" : "Edit Cluster Rules";
-        toggleClusterBtn.addEventListener("click", () => {
-          state.clusterOpen[c] = !state.clusterOpen[c];
-          renderWorkspace();
-        });
-        btnSide.appendChild(toggleClusterBtn);
-
-        if (cCustom) {
-          const resetCBtn = document.createElement("button");
-          resetCBtn.type = "button";
-          resetCBtn.className = "mini-btn";
-          resetCBtn.textContent = "Reset";
-          resetCBtn.addEventListener("click", () => {
-            state.clusterOverrides[c] = {};
+        const clusterControls = document.createElement("div");
+        clusterControls.className = "cluster-line-controls";
+        const clusterTopRow = document.createElement("div");
+        clusterTopRow.className = "cluster-control-row";
+        const clusterBottomRow = document.createElement("div");
+        clusterBottomRow.className = "cluster-control-row";
+        const addClusterMenu = (label, values, current, field) => {
+          const wrap = document.createElement("label");
+          wrap.className = "cluster-menu";
+          wrap.textContent = label;
+          const select = document.createElement("select");
+          select.className = "compact-menu";
+          values.forEach((value) => select.appendChild(new Option(value, value, false, String(current) === String(value))));
+          select.addEventListener("change", (event) => {
+            state.clusterOverrides[c][field] = ["syllableMedian", "letterMedian"].includes(field)
+              ? Number(event.target.value)
+              : event.target.value;
             renderWorkspace();
           });
-          btnSide.appendChild(resetCBtn);
-        }
+          wrap.appendChild(select);
+          const row = ["povFilter", "punctuation", "syllableMedian", "letterMedian"].includes(field)
+            ? clusterTopRow
+            : clusterBottomRow;
+          row.appendChild(wrap);
+        };
+        addClusterMenu("POV", ["3rd Person (he/she/it/they)", "1st Person (I/we)", "2nd Person (you)", "None"], cRules.povFilter, "povFilter");
+        addClusterMenu("Punctuation", ["Periods", "Commas", "Semicolons", "Colons", "Dashes", "Exclamation", "Question"], Array.isArray(cRules.punctuation) ? cRules.punctuation[0] : cRules.punctuation, "punctuation");
+        addClusterMenu("Syllable Median", [3, 4, 5, 6, 7], cRules.syllableMedian, "syllableMedian");
+        addClusterMenu("Word Length Median", [1, 2, 3, 4, 5, 6, 7, 8, 9], cRules.letterMedian, "letterMedian");
+        addClusterMenu("Tone", ["Neutral", "Serious", "Humorous"], cRules.tone, "tone");
+        addClusterMenu("Mood", ["Balanced", "Tense", "Hopeful"], cRules.mood, "mood");
+        addClusterMenu("Writing Level", ["Standard", "Simple", "Advanced", "APA"], cRules.complexity, "complexity");
+        addClusterMenu("Pacing", ["Slow", "Moderate", "Fast"], cRules.pacing, "pacing");
+        clusterControls.appendChild(clusterTopRow);
+        clusterControls.appendChild(clusterBottomRow);
 
         header.appendChild(titleSide);
-        header.appendChild(btnSide);
+        header.appendChild(clusterControls);
         block.appendChild(header);
 
         // Cluster Rules Drawer
@@ -1565,6 +1640,28 @@
       state.clusterOverrides = Array.from({ length: 16 }, () => ({}));
       state.sentenceOverrides = Array.from({ length: 80 }, () => ({}));
       renderWorkspace();
+    });
+
+    el.shareBtn.addEventListener("click", async () => {
+      compileSpec();
+      const text = el.compiledOutput.value;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        el.compiledOutput.style.display = "block";
+        el.compiledOutput.select();
+        document.execCommand("copy");
+        el.compiledOutput.style.display = "none";
+      }
+
+      const destinations = {
+        chatgpt: "https://chatgpt.com/",
+        gemini: "https://gemini.google.com/",
+        claude: "https://claude.ai/new"
+      };
+      window.open(destinations[el.shareTarget.value], "_blank", "noopener");
+      el.shareBtn.textContent = "Copied — Paste There";
+      setTimeout(() => { el.shareBtn.textContent = "Share"; }, 1800);
     });
 
     if (el.generateBtn) el.generateBtn.addEventListener("click", async () => {
